@@ -2,6 +2,9 @@
 
 Working outline only. No held-out performance results have been supplied.
 
+See the [implementation draft](IMPLEMENTATION_REPORT.md) for completed engineering
+work and the [equal team plan](TEAM_PLAN.md) for the proposed one-third allocation.
+
 ## Abstract
 
 Describe the policy QA task, frozen corpus, proposed method, evaluation design, and

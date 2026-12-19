@@ -22,3 +22,12 @@ grading/**/KEY_*.json
 .DS_Store
 .vscode/
 .idea/
+node_modules/
+web/dist/
+.pytest_cache/
+test-results/
+playwright-report/
+tmp/
+.local/
+*.log
+*.tsbuildinfo

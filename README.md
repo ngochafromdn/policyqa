@@ -4,15 +4,33 @@ Deep Learning final project (Huy Ha, Fangzhi Li, Hellen Nguyen).
 
 Submission planning: [completion checklist](docs/FINAL_PROJECT.md),
 [report outline](docs/REPORT_OUTLINE.md), and [demo guide](docs/DEMO.md).
+
+**New application:** [local setup and Docker guide](docs/APP_SETUP.md),
+[implementation report](docs/IMPLEMENTATION_REPORT.md), and
+[equal three-person work plan](docs/TEAM_PLAN.md).
+
+To run the React + FastAPI app with a local model:
+
+```bash
+bash scripts/start_local.sh
+# Open http://127.0.0.1:8000
+```
+
+This uses a separate lightweight laptop profile, not the full Proposed research system.
 PolicyQA answers W&M policy questions with retrieval-augmented generation (RAG), cites the
 policy sections it used, and asks for clarification or abstains when the evidence is not
 enough. We test whether **section-preserving chunks, verified metadata, hybrid retrieval,
 reranking, and support checks** improve correctness and evidence support over basic RAG (B3).
 
-> **Status (Dec 15):** Ingestion (step 1) and retrieval (step 2) are done and checked on the
+> **Original research status (Dec 15):** Ingestion (step 1) and retrieval (step 2) are done and checked on the
 > lab VM. Generation (step 3), evaluation (step 4) and the chat UI (step 5) are written but
 > **not yet run**. The benchmark has only 16 *example* questions, and none of them has been
 > checked by a person yet. See [What's left](#whats-left).
+>
+> **Application update:** a React/TypeScript/Tailwind interface and FastAPI adapter now
+> wrap the existing pipeline. Reliability regression tests, real-corpus lexical retrieval,
+> frontend build, and desktop/mobile browser checks are documented in the implementation
+> report. These are engineering checks, not completed held-out evaluation.
 
 ---
 

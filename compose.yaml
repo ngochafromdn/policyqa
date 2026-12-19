@@ -1,0 +1,32 @@
+services:
+  ollama:
+    image: ollama/ollama:0.40.24
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "8192"
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_DEBUG_LOG_REQUESTS: "false"
+    volumes:
+      - models:/root/.ollama
+    # Model server stays internal; it is not published to the network.
+  model-init:
+    image: ollama/ollama:0.40.24
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    volumes:
+      - ./configs/Modelfile:/Modelfile:ro
+    entrypoint: /bin/sh
+    command: ['-c', 'until ollama list >/dev/null 2>&1; do sleep 2; done; ollama pull qwen2.5:3b && ollama create policyqa-local -f /Modelfile']
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      POLICYQA_BASE_URL: http://ollama:11434/v1
+      POLICYQA_MODEL: policyqa-local
+    depends_on:
+      model-init:
+        condition: service_completed_successfully
+volumes:
+  models:

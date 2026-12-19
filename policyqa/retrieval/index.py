@@ -54,17 +54,25 @@ class CorpusIndex:
         self.texts = [c.index_text(self.with_header) for c in self.chunks]
         self._bm25 = None
         self._emb: np.ndarray | None = None
+        self._stemmer = None
+        if cfg["retrieval"].get("bm25_stemming", False):
+            import snowballstemmer
+            self._stemmer = snowballstemmer.stemmer("english")
+
+    def lexical_tokens(self, text: str) -> list[str]:
+        tokens = bm25_tokenize(text)
+        return self._stemmer.stemWords(tokens) if self._stemmer else tokens
 
     # ---------------------------------------------------------------- BM25
     @property
     def bm25(self):
         if self._bm25 is None:
             from rank_bm25 import BM25Okapi
-            self._bm25 = BM25Okapi([bm25_tokenize(t) for t in self.texts])
+            self._bm25 = BM25Okapi([self.lexical_tokens(t) for t in self.texts])
         return self._bm25
 
     def bm25_search(self, query: str, k: int) -> list[tuple[int, float]]:
-        toks = bm25_tokenize(query)
+        toks = self.lexical_tokens(query)
         if not toks:
             return []
         scores = self.bm25.get_scores(toks)
@@ -79,7 +87,13 @@ class CorpusIndex:
         tag = e["model"].replace("/", "__")
         path = self.dir / f"emb-{tag}.npy"
         meta = self.dir / f"emb-{tag}.json"
-        if path.exists() and json.loads(meta.read_text()).get("n") == len(self.chunks):
+        expected = {"model": e["model"], "n": len(self.chunks),
+                    "passage_prefix": e.get("passage_prefix", "")}
+        try:
+            cached_meta = json.loads(meta.read_text())
+        except (OSError, ValueError):
+            cached_meta = None
+        if path.exists() and cached_meta == expected:
             self._emb = np.load(path)
         else:
             model = get_embedder(e["model"], e.get("device"))
@@ -88,8 +102,7 @@ class CorpusIndex:
                                      batch_size=e["batch_size"], normalize_embeddings=True,
                                      show_progress_bar=len(self.texts) > 200, convert_to_numpy=True)
             np.save(path, self._emb)
-            meta.write_text(json.dumps({"model": e["model"], "n": len(self.chunks),
-                                        "passage_prefix": e.get("passage_prefix", "")}))
+            meta.write_text(json.dumps(expected))
         return self._emb
 
     def dense_search(self, query: str, k: int) -> list[tuple[int, float]]:

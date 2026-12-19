@@ -79,6 +79,8 @@ class PolicyQA:
             calls.append(r)
             resp.raw_generation = r.text
             self._apply_generation(resp, parse_json(r.text), passages=[])
+            if resp.decision == "parse_error":
+                return self._abstain(resp, "I couldn't produce a reliable answer.", None, calls, t_all)
             resp.timings = {"generate_s": r.latency_s}
             return self._finish(resp, calls, t_all)
 
@@ -118,9 +120,10 @@ class PolicyQA:
 
         if self.support_on and resp.decision == "answer":
             t1 = time.perf_counter()
-            self.checker.check(resp.claims, rr.passages)
+            calls.extend(self.checker.check(resp.claims, rr.passages) or [])
             resp.timings["support_s"] = time.perf_counter() - t1
-            self._enforce_support(resp, top_doc)
+            if self.cfg["support"]["method"] != "none":
+                self._enforce_support(resp, top_doc)
         elif resp.decision in ("abstain", "clarify") and not resp.contact:
             resp.contact = self.contact_for(top_doc)
 
@@ -133,27 +136,43 @@ class PolicyQA:
         if not isinstance(data, dict):
             resp.decision = "parse_error"
             return
-        dec = str(data.get("decision", "answer")).lower().strip()
-        resp.decision = dec if dec in ("answer", "clarify", "abstain") else "answer"
+        dec = data.get("decision")
+        raw_claims = data.get("claims", [])
+        if dec not in ("answer", "clarify", "abstain") or not isinstance(raw_claims, list):
+            resp.decision = "parse_error"
+            return
+        resp.decision = dec
         claims = []
-        for c in data.get("claims") or []:
-            if isinstance(c, dict) and str(c.get("text", "")).strip():
+        for c in raw_claims:
+            if not isinstance(c, dict) or not isinstance(c.get("text"), str):
+                resp.decision = "parse_error"
+                return
+            if c["text"].strip():
                 cites = c.get("citations") or []
-                cites = [cites] if isinstance(cites, str) else [str(x).strip("[] ") for x in cites]
-                claims.append(Claim(text=str(c["text"]).strip(), citations=cites))
+                cites = [cites] if isinstance(cites, str) else cites
+                if not isinstance(cites, list) or any(not isinstance(x, str) for x in cites):
+                    resp.decision = "parse_error"
+                    return
+                cites = [x.strip("[] ") for x in cites]
+                section = c.get("section", "direct_answer")
+                if section not in ("direct_answer", "explanation", "next_steps"):
+                    section = "direct_answer"
+                claims.append(Claim(text=c["text"].strip(), citations=cites, section=section))
         resp.claims = claims
         invalid = validate_citations(claims, passages)
         if invalid:
             resp.flags.append(f"invalid_citations:{','.join(sorted(set(invalid)))}")
         if resp.decision == "clarify":
-            resp.clarifying_question = str(data.get("clarifying_question") or data.get("reason") or "")
+            resp.claims = []
+            resp.clarifying_question = str(data.get("clarifying_question") or "Are you asking as a student, faculty member, or staff member?")
             resp.answer = resp.clarifying_question
         elif resp.decision == "abstain":
-            resp.answer = str(data.get("reason") or "The policies I have do not answer this.")
+            resp.claims = []
+            resp.answer = "I couldn't verify an answer from the policy sources available to me."
         else:
             if not claims:
                 resp.decision = "abstain"
-                resp.answer = str(data.get("reason") or "No answer could be produced.")
+                resp.answer = "I couldn't verify an answer from the policy sources available to me."
             else:
                 resp.answer = self.render_claims(claims)
 
@@ -161,7 +180,7 @@ class PolicyQA:
     def render_claims(claims: list[Claim]) -> str:
         parts = []
         for c in claims:
-            cites = c.valid_citations or c.citations
+            cites = c.valid_citations
             parts.append(c.text + ("" if not cites else " " + "".join(f"[{i}]" for i in cites)))
         return " ".join(parts)
 
@@ -193,6 +212,7 @@ class PolicyQA:
                            f"For anything else, please contact {contact['name']}: {contact['url']}")
         else:
             resp.decision = "abstain"
+            resp.claims = []
             resp.answer = ("I couldn't find policy text that clearly supports an answer. "
                            f"Please contact {contact['name']}: {contact['url']}")
 

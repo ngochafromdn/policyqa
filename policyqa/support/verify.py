@@ -99,11 +99,12 @@ class SupportChecker:
         self.s = scfg
         self.llm = llm
 
-    def check(self, claims: list[Claim], passages: list[Passage]) -> None:
+    def check(self, claims: list[Claim], passages: list[Passage]) -> list:
+        calls = []
         by_id = {p.source_id: p for p in passages}
         method = self.s["method"]
         if method == "none":
-            return
+            return calls
         for c in claims:
             texts = [by_id[i].chunk.text for i in c.valid_citations]
             if not texts:
@@ -112,13 +113,17 @@ class SupportChecker:
             if method == "nli":
                 self._nli_claim(c, texts)
             elif method == "llm":
-                self._llm_claim(c, texts)
+                calls.append(self._llm_claim(c, texts))
             else:
                 raise ValueError(method)
+        return calls
 
     def _nli_claim(self, c: Claim, texts: list[str]) -> None:
         model, id2label = _nli(self.s["nli_model"])
         prem = candidate_premises(c.text, texts, self.s.get("nli_top_windows", 8))
+        if not prem:
+            c.supported = False
+            return
         logits = model.predict([(p, c.text) for p in prem], show_progress_bar=False)
         logits = np.atleast_2d(logits)
         probs = np.exp(logits - logits.max(1, keepdims=True))
@@ -130,10 +135,11 @@ class SupportChecker:
         c.supported = bool(ent.max() >= self.s["entail_threshold"])
         c.contradicted = bool(not c.supported and con.max() >= self.s["contradict_threshold"])
 
-    def _llm_claim(self, c: Claim, texts: list[str]) -> None:
+    def _llm_claim(self, c: Claim, texts: list[str]):
         user = "PASSAGE:\n" + "\n---\n".join(texts) + f"\n\nCLAIM: {c.text}\n"
         r = self.llm.complete(SUPPORT_JUDGE_SYSTEM, user, json_mode=True, max_tokens=50)
         v = (parse_json(r.text) or {}).get("verdict", "not_supported")
         c.supported = v == "supported"
         c.contradicted = v == "contradicted"
         c.support_scores = {"llm_verdict": v}
+        return r
