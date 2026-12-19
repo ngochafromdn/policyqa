@@ -117,6 +117,7 @@ def test_api_history_validation_and_no_internal_data(evidence):
         assert r.status_code == 200
         assert seen == [[('Passwords?', 'Please clarify.')]]
         assert 'raw_generation' not in r.json() and 'usage' not in r.json()
+        assert r.json()['contact']['name'] == 'W&M Policy Library'
         assert r.headers['cache-control'] == 'no-store'
         for payload in [{'question': '   '}, {'question': 'x' * 2001}, {'question': 'q', 'provider': 'mock'}, {'question': 'q', 'history': [{'question': 'q', 'answer': 'a'}] * 4}]:
             assert client.post('/api/chat', json=payload).status_code == 422
@@ -139,6 +140,7 @@ def test_real_bm25_corpus_retrieves_password_rule(tmp_path):
     cfg = load_config('configs/local.yaml', {'paths': {'index_dir': str(tmp_path)}})
     index = CorpusIndex(cfg)
     result = Retriever(index, cfg).retrieve("I'm on the faculty. Can I share my W&M password with a colleague?")
+    assert result.passages[0].chunk.doc_id == 'acceptable-use-faculty-staff'
     assert any(p.chunk.doc_id == 'acceptable-use-faculty-staff' and 'shall not be shared' in p.chunk.text for p in result.passages)
     assert all(not (index.docs[p.chunk.doc_id].audience_verified and index.docs[p.chunk.doc_id].audience == ['students']) for p in result.passages)
 
@@ -150,3 +152,21 @@ def test_model_health_accepts_ollama_latest_alias(monkeypatch):
         raise_for_status=lambda: None, json=lambda: {'data': [{'id': 'policyqa-local:latest'}]}))
     with TestClient(create_app(cfg)) as client:
         assert client.get('/api/health').json()['status'] == 'ready'
+
+
+def test_redundant_audience_question_returns_labeled_literal_excerpt(tmp_path):
+    cfg = load_config('configs/local.yaml', {'paths': {'index_dir': str(tmp_path)}})
+    qa = PolicyQA(cfg)
+    qa.llm.complete = lambda *a, **kw: LLMResult(json.dumps({
+        'decision': 'clarify', 'claims': [],
+        'clarifying_question': 'Can this policy be applied to faculty members?'
+    }), 10, 10, .01, 'test')
+    result = qa.answer("I'm on the faculty. Can I share my W&M password with a colleague?")
+    assert result.decision == 'limited'
+    assert 'literal_excerpt_fallback' in result.flags
+    assert 'shall not be shared' in result.claims[0].text
+    passage = next(p for p in result.passages if p.source_id == result.claims[0].valid_citations[0])
+    assert result.claims[0].text in passage.chunk.text
+    view = public_answer(result, qa.docs)
+    assert "couldn't confidently interpret" in view['direct_answer'][0]['text']
+    assert view['sources'][0]['title'] == 'Acceptable Use Policy for Faculty & Staff'

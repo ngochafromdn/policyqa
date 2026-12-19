@@ -40,6 +40,8 @@ def public_answer(resp: Response, docs: dict) -> dict:
         sections[c.section].append({"text": c.text, "citations": c.valid_citations})
     if resp.decision not in ("answer", "limited") or not resp.claims:
         sections["direct_answer"] = [{"text": resp.answer, "citations": []}]
+    elif "literal_excerpt_fallback" in resp.flags:
+        sections["direct_answer"] = [{"text": "I found relevant policy text, but couldn't confidently interpret it. The exact excerpt is shown below.", "citations": []}]
     elif not sections["direct_answer"]:
         for key in ("explanation", "next_steps"):
             if sections[key]:
@@ -57,6 +59,8 @@ def public_answer(resp: Response, docs: dict) -> dict:
                    "url": official_url(resp.contact.get("url", ""))}
     return {"decision": resp.decision, "answer": resp.answer, **sections,
             "sources": sources, "contact": contact, "disclaimer": DISCLAIMER,
-            "limited_notice": "Only the supported parts of the answer are shown." if resp.decision == "limited" else None,
+            "limited_notice": ("Source excerpt only; please confirm its application with the responsible office."
+                               if "literal_excerpt_fallback" in resp.flags else
+                               "Only the supported parts of the answer are shown." if resp.decision == "limited" else None),
             "recommendation_notice": "General guidance; not an official decision.",
             "standalone_question": resp.standalone_question}

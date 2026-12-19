@@ -50,6 +50,10 @@ Rules:
    Never ask for passwords, student IDs, financial details, or private case records.
 10. A page that only links to another policy is not evidence of that policy's contents.
     For historical questions, abstain if the supplied version cannot verify the requested date.
+11. Do not ask for an audience already stated in the question, or ask the user to define
+    ordinary policy terms. Clarify ONLY when a missing personal context changes the answer.
+    Prefer sources explicitly applicable to the stated audience. A student-specific rule
+    is not evidence for faculty/staff, even when both mention the same topic.
 
 {ANSWER_FORMAT}"""
 

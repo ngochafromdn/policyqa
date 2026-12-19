@@ -39,9 +39,10 @@ coverage. The app explicitly acknowledges missing evidence and corpus freshness 
 ## Local runtime versus research configuration
 
 The laptop profile uses section chunks, English-stemmed BM25, verified audience
-handling, a small local generator, and LLM claim support checks. A concrete regression
+handling with a 1.5× preference for verified matching audiences, a small local generator, and LLM claim support checks. A concrete regression
 probe found that unstemmed retrieval omitted the faculty/staff password-sharing rule
-from its top five; stemming recovered the relevant chunk at rank five. This is one
+from its top five; stemming recovered the relevant chunk at rank five, and the explicit
+audience preference moved it to rank one. This is one
 engineering probe, not evidence of a general Recall@5 improvement.
 
 The local profile is deliberately named `local_bm25_rag`, not Proposed. The proposal's
@@ -49,6 +50,30 @@ full hybrid/dense/reranker/NLI configuration remains available. Both the local p
 and any changed research prompts must be evaluated and frozen before final testing.
 A small generator judging its own claims can share the same errors; this is a limitation,
 not an independent guarantee of factuality.
+
+## Live local-model checks and remaining weakness
+
+The first real-model smoke run correctly abstained on an unsupported scholarship
+renewal deadline (about 82 seconds) and requested an audience for an ambiguous
+password question (about 0.2 seconds through the applicability gate). It also made an
+unnecessary clarification request for an explicitly faculty-scoped password question.
+An audience-ranking adjustment alone did not eliminate that generation error.
+
+The local profile therefore has a narrow recovery path: if the model asks again for
+an audience the user already supplied, and a verified matching-audience source has a
+relevant excerpt, the app displays the **literal source text as a limited reply**.
+It does not claim to have synthesized a confident interpretation. This fallback is
+separate from the Proposed research profile and requires its own evaluation.
+The failure and reruns are retained under `reports/local_smoke*.json`; environment,
+model digest, package versions, and prompt hashes are in `reports/local_environment.json`.
+The final live rerun returned the exact faculty/staff password-sharing rule (item 6),
+cited as S1 and explicitly labeled limited, in 30.5 seconds.
+These are small engineering probes, not held-out correctness scores.
+
+The local model runs through Ollama's OpenAI-compatible API. An older official portable
+runtime was needed for this Mac's Metal initialization; CPU fallback is documented.
+Generation is slow on this memory-constrained 8 GB machine. Running the same API on a
+stronger machine is supported, but no speed or accuracy improvement is claimed without tests.
 
 ## Application
 
@@ -66,7 +91,7 @@ local prototype, not a publicly deployed multi-user service.
 
 ## Engineering validation
 
-- 23 automated Python regression/API tests passed, including real corpus BM25 retrieval.
+- 25 automated Python regression/API tests passed, including real corpus BM25 retrieval.
 - TypeScript checks and the frontend production build passed.
 - Three Chrome browser tests passed for desktop/mobile chat, citations, follow-up
   history, feedback, saved history, clearing, errors, and privacy dialog controls.

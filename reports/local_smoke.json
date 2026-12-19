@@ -1,0 +1,130 @@
+{
+  "kind": "engineering smoke check; not benchmark results",
+  "created_at": "2026-12-19T13:22:58.310391+00:00",
+  "system": "local_bm25_rag",
+  "model": "policyqa-local",
+  "probes": [
+    {
+      "question": "I'm on the faculty. Can I share my W&M password with a colleague?",
+      "response": {
+        "decision": "clarify",
+        "answer": "Can you provide more details on what constitutes 'university information systems'?",
+        "direct_answer": [
+          {
+            "text": "Can you provide more details on what constitutes 'university information systems'?",
+            "citations": []
+          }
+        ],
+        "explanation": [],
+        "next_steps": [
+          {
+            "text": "Share only the non-sensitive context needed to clarify your question.",
+            "citations": []
+          }
+        ],
+        "sources": [],
+        "contact": {
+          "name": "Office of the Provost",
+          "url": "https://www.wm.edu/about/administration/provost/index.php"
+        },
+        "disclaimer": "AI-powered informational tool. Not an official William & Mary representative or decision-maker.",
+        "limited_notice": null,
+        "recommendation_notice": "General guidance; not an official decision.",
+        "standalone_question": "I'm on the faculty. Can I share my W&M password with a colleague?"
+      },
+      "usage": {
+        "input_tokens": 2987,
+        "output_tokens": 103,
+        "llm_calls": 1,
+        "cost_usd": 0.0,
+        "model": "policyqa-local",
+        "config_hash": "3dfec65d398a"
+      },
+      "timings": {
+        "retrieve_s": 0.929758459009463,
+        "generate_s": 83.77654720799183,
+        "total_s": 84.72705225000391
+      }
+    },
+    {
+      "question": "What is the exact scholarship renewal deadline for next semester?",
+      "response": {
+        "decision": "abstain",
+        "answer": "I couldn't verify an answer from the policy sources available to me.",
+        "direct_answer": [
+          {
+            "text": "I couldn't verify an answer from the policy sources available to me.",
+            "citations": []
+          }
+        ],
+        "explanation": [],
+        "next_steps": [
+          {
+            "text": "Consult the W&M Policy Library or the responsible university office for verified guidance.",
+            "citations": []
+          }
+        ],
+        "sources": [],
+        "contact": {
+          "name": "Dean of Students",
+          "url": "https://www.wm.edu/offices/deanofstudents/index.php"
+        },
+        "disclaimer": "AI-powered informational tool. Not an official William & Mary representative or decision-maker.",
+        "limited_notice": null,
+        "recommendation_notice": "General guidance; not an official decision.",
+        "standalone_question": "What is the exact scholarship renewal deadline for next semester?"
+      },
+      "usage": {
+        "input_tokens": 3357,
+        "output_tokens": 102,
+        "llm_calls": 1,
+        "cost_usd": 0.0,
+        "model": "policyqa-local",
+        "config_hash": "3dfec65d398a"
+      },
+      "timings": {
+        "retrieve_s": 0.2143830830027582,
+        "generate_s": 81.40775495799608,
+        "total_s": 81.65909370798909
+      }
+    },
+    {
+      "question": "Can I share my password?",
+      "response": {
+        "decision": "clarify",
+        "answer": "Different versions of this policy apply to different groups (Acceptable Use Policy for Faculty & Staff; Acceptable Use Policy for Students). Are you asking as a student or as faculty or staff?",
+        "direct_answer": [
+          {
+            "text": "Different versions of this policy apply to different groups (Acceptable Use Policy for Faculty & Staff; Acceptable Use Policy for Students). Are you asking as a student or as faculty or staff?",
+            "citations": []
+          }
+        ],
+        "explanation": [],
+        "next_steps": [
+          {
+            "text": "Share only the non-sensitive context needed to clarify your question.",
+            "citations": []
+          }
+        ],
+        "sources": [],
+        "contact": null,
+        "disclaimer": "AI-powered informational tool. Not an official William & Mary representative or decision-maker.",
+        "limited_notice": null,
+        "recommendation_notice": "General guidance; not an official decision.",
+        "standalone_question": "Can I share my password?"
+      },
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "cost_usd": null,
+        "model": "policyqa-local",
+        "config_hash": "3dfec65d398a"
+      },
+      "timings": {
+        "retrieve_s": 0.15167837499757297,
+        "total_s": 0.17181004100712016
+      }
+    }
+  ]
+}

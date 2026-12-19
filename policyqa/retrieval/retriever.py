@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from ..schema import Chunk, Passage
 from ..textutils import count_tokens, split_sentences
 from .applicability import (Applicability, check_conflicts, check_dates, filter_candidates,
-                            question_audience, question_year)
+                            question_audience, question_year, doc_matches_audience)
 from .index import CorpusIndex, get_cross_encoder
 
 
@@ -92,6 +92,18 @@ class Retriever:
             app.audience = question_audience(query)
             app.year = question_year(query)
             cands = filter_candidates(cands, idx.chunks, idx.docs, app)
+            # Optional laptop-profile tie-breaker: favor explicitly matching scope,
+            # while retaining unknown-audience sources. Research baselines default to 1.
+            boost = r.get("verified_audience_boost", 1.0)
+            if app.audience and boost > 1:
+                adjusted = []
+                for i, score in cands:
+                    doc = idx.docs[idx.chunks[i].doc_id]
+                    match = doc_matches_audience(doc, app.audience)
+                    value = score * boost if match is True and "all" not in doc.audience else score
+                    per[i]["audience_adjusted"] = value
+                    adjusted.append((i, value))
+                cands = sorted(adjusted, key=lambda entry: -entry[1])
 
         best = None
         if r["reranker"]["enabled"] and cands:
