@@ -106,6 +106,7 @@ class Claim:
     supported: Optional[bool] = None
     contradicted: bool = False
     support_scores: dict[str, float] = field(default_factory=dict)
+    section: str = "direct_answer"  # direct_answer | explanation | next_steps
 
 
 @dataclass

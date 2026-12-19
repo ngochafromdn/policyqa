@@ -1,0 +1,20 @@
+# Laptop profile. This is NOT the Proposed research system; evaluate it separately.
+system:
+  name: local_bm25_rag
+  type: rag
+generation:
+  provider: openai
+  base_url: http://127.0.0.1:11434/v1
+  model: qwen2.5:3b
+  timeout_seconds: 120
+  max_tokens: 800
+  price_input_per_mtok: 0
+  price_output_per_mtok: 0
+retrieval:
+  mode: bm25
+  bm25_stemming: true
+  reranker:
+    enabled: false
+support:
+  enabled: true
+  method: llm

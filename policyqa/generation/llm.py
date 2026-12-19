@@ -34,10 +34,10 @@ class LLM:
             return self._client
         if self.provider == "anthropic":
             import anthropic
-            self._client = anthropic.Anthropic(timeout=self.g["timeout_seconds"])
+            self._client = anthropic.Anthropic(timeout=self.g["timeout_seconds"], max_retries=0)
         elif self.provider == "openai":
             import openai
-            kw = {"timeout": self.g["timeout_seconds"]}
+            kw = {"timeout": self.g["timeout_seconds"], "max_retries": 0}
             if self.g.get("base_url"):
                 kw["base_url"] = self.g["base_url"]
                 kw["api_key"] = os.environ.get("OPENAI_API_KEY", "not-needed")
@@ -83,41 +83,31 @@ def _retry(fn, tries: int = 4):
             return fn()
         except Exception as e:  # rate limits / transient errors
             name = type(e).__name__
-            if k == tries - 1 or not any(s in name for s in ("RateLimit", "Timeout", "Connection", "InternalServer", "Overloaded", "APIStatus")):
+            if k == tries - 1 or not any(s in name for s in ("RateLimit", "Timeout", "Connection", "InternalServer", "Overloaded")):
                 raise
             time.sleep(2 ** k)
 
 
 def parse_json(text: str) -> dict | None:
     """Extract the first JSON object from a model reply (tolerates code fences / preambles)."""
-    text = text.strip()
-    text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
+    if not isinstance(text, str):
+        return None
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()).strip()
+    decoder = json.JSONDecoder()
     try:
-        return json.loads(text)
+        data = json.loads(text)
+        return data if isinstance(data, dict) else None
     except json.JSONDecodeError:
         pass
+    # Accept a single object after a prose preamble, without hand-parsing escaped quotes.
     start = text.find("{")
-    while start != -1:
-        depth, in_str, esc = 0, False, False
-        for i in range(start, len(text)):
-            ch = text[i]
-            if in_str:
-                esc = (ch == "\\") and not esc
-                if ch == '"' and not esc:
-                    in_str = False
-                continue
-            if ch == '"':
-                in_str = True
-            elif ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-                if depth == 0:
-                    try:
-                        return json.loads(text[start:i + 1])
-                    except json.JSONDecodeError:
-                        break
-        start = text.find("{", start + 1)
+    if start >= 0:
+        try:
+            data, end = decoder.raw_decode(text, start)
+            if not text[end:].strip():
+                return data if isinstance(data, dict) else None
+        except json.JSONDecodeError:
+            pass
     return None
 
 

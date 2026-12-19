@@ -1,0 +1,14 @@
+.git
+.venv
+.local
+.env*
+node_modules
+web/node_modules
+web/dist
+**/__pycache__
+**/.pytest_cache
+**/test-results
+data/index
+runs
+reports
+grading
