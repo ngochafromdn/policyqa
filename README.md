@@ -282,6 +282,7 @@ What `score.py` reports (`reports/<name>/report.md`, `summary.json`, `per_questi
 |---|---|---|
 | Run step 3 (`ask.py`) with a real key; sanity-check B1–B3/Proposed | Huy | then choose and freeze the generator |
 | Verify the 16 pilot examples; write ~100 dev questions | Fangzhi | categories + targets above |
+| Verify the 300 model-drafted candidates in `data/benchmark/drafts_claude.jsonl` | all | see [docs/BENCHMARK_DRAFTS.md](docs/BENCHMARK_DRAFTS.md); none is verified yet |
 | Write ~200 held-out questions; `validate`, `split` | Fangzhi + Hellen | humans verify every item |
 | Dev runs + `score.py`; fix obvious issues | Huy | proposal: "if simple lookups perform well, prioritize exceptions, applicability, unanswerable" |
 | `freeze.py`, held-out runs, ablations | Huy | |
