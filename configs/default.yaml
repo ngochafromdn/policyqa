@@ -1,0 +1,102 @@
+# PolicyQA default configuration ("Proposed" system).
+# Freeze this file (scripts/freeze.py) before running the held-out test split.
+
+paths:
+  data_dir: data
+  raw_dir: data/raw              # HTML/PDF snapshots, named by sha256
+  corpus_file: data/corpus/documents.jsonl
+  manifest_file: data/corpus/manifest.json
+  index_dir: data/index
+  runs_dir: runs
+
+crawl:
+  seeds:
+    - https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/
+    - https://www.wm.edu/offices/ce/policies/it-security/
+    - https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/
+  # Only pages under these prefixes are crawled as policy pages.
+  allow_prefixes:
+    - https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/
+    - https://www.wm.edu/offices/ce/policies/it-security/
+    - https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/
+  # Official PDFs linked from an allowlisted policy page are fetched if hosted here.
+  # www.dhrm.virginia.gov: the W&M "Use of Electronic Communications & Social Media" page is only a
+  # pointer to the state DHRM policy PDF. Remove it if the team decides to keep the corpus W&M-hosted only.
+  pdf_allow_hosts: [www.wm.edu, wm.edu, www.dhrm.virginia.gov]
+  # Extra official pages to treat as policy documents (e.g., the Student Handbook).
+  extra_urls: []
+  # Restrict to a pilot subset (list of URL substrings); empty = everything allowlisted.
+  pilot_only: []
+  delay_seconds: 1.0
+  timeout_seconds: 30
+  user_agent: "PolicyQA-course-project/0.1 (William & Mary Deep Learning course; contact: hha@wm.edu)"
+
+ingest:
+  min_block_chars: 3
+  # A text block appearing in at least this many documents is treated as boilerplate.
+  boilerplate_min_docs: 5
+  boilerplate_min_frac: 0.3
+  # Pages whose body is shorter than this are recorded as exclusions (stub pages).
+  min_doc_tokens: 15
+
+chunking:
+  strategy: section            # section | fixed
+  section:
+    min_tokens: 200
+    max_tokens: 500
+    carry_lead_in: true        # repeat a list's lead-in sentence in continuation chunks
+  fixed:                        # B3 baseline chunking
+    size_tokens: 512
+    overlap_tokens: 64
+  prefix_heading_in_text: true # put "Title > Section" header into the indexed text
+
+retrieval:
+  mode: hybrid                 # bm25 | dense | hybrid
+  candidates_per_retriever: 50
+  rrf_k: 60
+  top_k: 5                     # passages handed to the generator (evidence budget)
+  embedder:
+    model: BAAI/bge-base-en-v1.5
+    query_prefix: "Represent this sentence for searching relevant passages: "
+    passage_prefix: ""
+    batch_size: 32
+    device: null               # null = auto
+  reranker:
+    enabled: true
+    model: BAAI/bge-reranker-base
+    rerank_top_n: 30           # fused candidates sent to the cross-encoder
+    window_tokens: 256         # score long chunks in ~256-token windows, keep the max (MaxP); null = off
+    min_score: null            # optional: abstain if best reranker logit is below this
+  filters:
+    enabled: true              # audience/date applicability handling
+    clarify_on_audience_conflict: true
+
+generation:
+  provider: anthropic          # anthropic | openai (any OpenAI-compatible server) | mock
+  model: claude-haiku-5-5
+  base_url: null               # e.g. http://localhost:11434/v1 for Ollama
+  temperature: 0.0
+  max_tokens: 800
+  timeout_seconds: 60
+  # USD per 1M tokens; fill in from the provider's price page to report API cost.
+  price_input_per_mtok: null
+  price_output_per_mtok: null
+  condense_followups: true     # rewrite follow-ups into standalone questions (chat UI)
+  history_turns: 3
+
+support:
+  enabled: true
+  method: nli                  # nli | llm | none
+  nli_model: cross-encoder/nli-deberta-v3-base
+  nli_top_windows: 8           # short premise windows per claim (ranked by overlap) sent to NLI
+  entail_threshold: 0.5
+  contradict_threshold: 0.7
+  min_supported_fraction: 1.0  # below this, the reply is limited to supported claims
+  office_directory: configs/offices.yaml
+  fallback_contact_url: https://www.wm.edu/offices/ce/policies/
+
+seed: 13
+
+system:
+  name: proposed
+  type: rag                    # rag | closed_book (B2) | retrieval_only (B1)

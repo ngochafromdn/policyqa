@@ -1,0 +1,10 @@
+# B3: basic RAG - dense top-5 over 512-token chunks with 64-token overlap.
+# Shares generator, decoding, answer format, citation instructions and evidence budget (top_k=5)
+# with Proposed.
+system: {name: B3_dense_rag, type: rag}
+chunking: {strategy: fixed, prefix_heading_in_text: false}
+retrieval:
+  mode: dense
+  reranker: {enabled: false}
+  filters: {enabled: false}
+support: {enabled: false}

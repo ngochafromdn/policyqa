@@ -1,0 +1,8 @@
+# B1: BM25-ranked baseline chunks, no generation.
+system: {name: B1_bm25, type: retrieval_only}
+chunking: {strategy: fixed, prefix_heading_in_text: false}
+retrieval:
+  mode: bm25
+  reranker: {enabled: false}
+  filters: {enabled: false}
+support: {enabled: false}

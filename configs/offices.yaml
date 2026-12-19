@@ -1,0 +1,19 @@
+# Responsible office -> where to send a user when evidence is missing or conflicting.
+# Keys are matched case-insensitively against the "Responsible Office" field of a policy.
+# Verify every URL by hand before the final runs.
+Information Technology:
+  name: Technology Support Center (Information Technology)
+  url: https://www.wm.edu/offices/it/services/support/tsc/index.php
+  contact: "757-221-4357 (HELP) | support@wm.edu"
+Student Affairs:
+  name: Dean of Students
+  url: https://www.wm.edu/offices/deanofstudents/index.php
+Environment, Health & Safety Office:
+  name: Environment, Health & Safety
+  url: https://www.wm.edu/offices/facilities/environmental-health-and-safety/index.php
+Provost:
+  name: Office of the Provost
+  url: https://www.wm.edu/about/administration/provost/index.php
+Compliance & Equity:
+  name: Office of Compliance & Equity
+  url: https://www.wm.edu/offices/ce/index.php

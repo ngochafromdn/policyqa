@@ -1,0 +1,13 @@
+# Human-verified document metadata. Only *verified* audience values are used for filtering.
+# Keys are doc_ids (URL slugs). Fields set here replace the automatically extracted ones
+# and are marked verified. Record who checked each entry and when.
+#
+# audience values: students | faculty_staff | all
+acceptable-use-students:
+  audience: [students]
+  family: acceptable-use
+  verified_by: ""          # fill in initials + date after checking the page
+acceptable-use-faculty-staff:
+  audience: [faculty_staff]
+  family: acceptable-use
+  verified_by: ""

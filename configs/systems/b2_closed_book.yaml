@@ -1,0 +1,3 @@
+# B2: same generator and decoding settings, no retrieval.
+system: {name: B2_closed_book, type: closed_book}
+support: {enabled: false}

@@ -1,0 +1,26 @@
+# Incremental additions start from B3; removal ablations start from Proposed.
+# Each entry: name + base config + dotted overrides.
+incremental:
+  - {name: B3, base: configs/systems/b3_dense_rag.yaml, set: []}
+  - name: B3+sections
+    base: configs/systems/b3_dense_rag.yaml
+    set: [chunking.strategy=section, chunking.prefix_heading_in_text=true]
+  - name: B3+sections+hybrid
+    base: configs/systems/b3_dense_rag.yaml
+    set: [chunking.strategy=section, chunking.prefix_heading_in_text=true, retrieval.mode=hybrid]
+  - name: B3+sections+hybrid+rerank
+    base: configs/systems/b3_dense_rag.yaml
+    set: [chunking.strategy=section, chunking.prefix_heading_in_text=true, retrieval.mode=hybrid,
+          retrieval.reranker.enabled=true]
+  - name: B3+sections+hybrid+rerank+applicability
+    base: configs/systems/b3_dense_rag.yaml
+    set: [chunking.strategy=section, chunking.prefix_heading_in_text=true, retrieval.mode=hybrid,
+          retrieval.reranker.enabled=true, retrieval.filters.enabled=true]
+  - {name: Proposed, base: configs/systems/proposed.yaml, set: []}
+removal:
+  - {name: Proposed-sections, base: configs/systems/proposed.yaml, set: [chunking.strategy=fixed]}
+  - {name: Proposed-bm25, base: configs/systems/proposed.yaml, set: [retrieval.mode=dense]}
+  - {name: Proposed-dense, base: configs/systems/proposed.yaml, set: [retrieval.mode=bm25]}
+  - {name: Proposed-rerank, base: configs/systems/proposed.yaml, set: [retrieval.reranker.enabled=false]}
+  - {name: Proposed-applicability, base: configs/systems/proposed.yaml, set: [retrieval.filters.enabled=false]}
+  - {name: Proposed-support, base: configs/systems/proposed.yaml, set: [support.enabled=false]}

@@ -1,0 +1,1292 @@
+{
+  "tokenizer": "tiktoken/cl100k_base",
+  "n_documents": 48,
+  "n_tokens": 62116,
+  "documents": [
+    {
+      "doc_id": "academic-credit-hour",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/academic-credit-hour.php",
+      "title": "Academic Credit Hour Policy",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "ca5ca5c3adf88778394abe138d25dfc8cff681954dba6dec070f61a98277b050",
+      "crawl_ts": "2026-12-15T07:37:34+00:00",
+      "office": "Office of the Provost",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "October 31, 2014",
+      "last_updated_raw": "August 30, 2023",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 27,
+      "n_tokens": 1144
+    },
+    {
+      "doc_id": "accelerated-pathways",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/accelerated-pathways.php",
+      "title": "Bachelor's to Master's Accelerated Pathways (BMAP) Policy",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "06d7a53d7a7e8da5b3d096ab841b2202d9aa03b409cebe394d6addc400403368",
+      "crawl_ts": "2026-12-15T07:37:35+00:00",
+      "office": "Office of the Provost/Institutional Accreditation & Effectiveness",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "June 1, 2025",
+      "last_updated_raw": "October 31, 2026",
+      "last_reviewed_raw": "",
+      "next_review_raw": "September 2029",
+      "n_blocks": 50,
+      "n_tokens": 2241
+    },
+    {
+      "doc_id": "athletics-interest",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/athletics-interest.php",
+      "title": "Athletics Interest Policy",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "ce9df80d73fe6be4001dac9f4c1b76346df35e89512261eeda5c881ee6492e6a",
+      "crawl_ts": "2026-12-15T07:37:36+00:00",
+      "office": "Tribe Athletics and Vice President for Student Affairs",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "April 20, 2010",
+      "last_updated_raw": "February 25, 2022",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 1,
+      "n_tokens": 58
+    },
+    {
+      "doc_id": "awarding-transfer-credit",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/awarding-transfer-credit.php",
+      "title": "Policy on Awarding Transfer Credit",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "cd810a21e8e929afe338efb05e6007bf117ae022cba948c6bf26a6e2e00f09a1",
+      "crawl_ts": "2026-12-15T07:37:37+00:00",
+      "office": "Registrar",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "May 15, 2023",
+      "last_updated_raw": "March 10, 2025",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 18,
+      "n_tokens": 524
+    },
+    {
+      "doc_id": "conferral-degrees-awards",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/conferral-degrees-awards.php",
+      "title": "Policy on Conferral of Degrees & Other Awards",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "3ba508482b3da85e939960ac70e98e5942e2ada83d4d97352d4ca86e040c8196",
+      "crawl_ts": "2026-12-15T07:37:38+00:00",
+      "office": "Registrar",
+      "audience": [
+        "students",
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "May 15, 2023",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 11,
+      "n_tokens": 485
+    },
+    {
+      "doc_id": "copyrighted-works",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/copyrighted-works.php",
+      "title": "Copyrighted Works",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "106717aebe441f272d8ac715b627e1243d43ffabb00ef41463056ad0ab9e565f",
+      "crawl_ts": "2026-12-15T07:37:39+00:00",
+      "office": "Office of the Provost",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "March 23, 2005",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 64,
+      "n_tokens": 2371
+    },
+    {
+      "doc_id": "cross-level-listing",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/cross-level-listing.php",
+      "title": "Cross-Level Listing of Undergraduate and Graduate Courses",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "b6a6af7016f09ad1dea9330e14cb07a98861fd80b3f73d3ed264c5b8ca164326",
+      "crawl_ts": "2026-12-15T07:37:40+00:00",
+      "office": "Institutional Accreditation & Effectiveness",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "September 14, 2023",
+      "last_updated_raw": "November 5, 2026",
+      "last_reviewed_raw": "",
+      "next_review_raw": "September 2029",
+      "n_blocks": 21,
+      "n_tokens": 1439
+    },
+    {
+      "doc_id": "distance-education",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/distance-education.php",
+      "title": "Distance Education Policy",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "e33e19562149f27b2b2318386e6f498f82a0dff073ccf4a8a5a51595f72aee00",
+      "crawl_ts": "2026-12-15T07:37:41+00:00",
+      "office": "Office of the Provost",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "June 1, 2024",
+      "last_updated_raw": "April 23, 2025",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 59,
+      "n_tokens": 2796
+    },
+    {
+      "doc_id": "event-alcoholic",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/event-alcoholic.php",
+      "title": "Events Where Alcoholic Beverages Are Served",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "0cfb70cdfdbd08c11678caa084acadacf2c055a055b4bc5f5a0aac1f84d14625",
+      "crawl_ts": "2026-12-15T07:37:42+00:00",
+      "office": "Student Affairs",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "Current Academic Year",
+      "last_updated_raw": "March 13, 2023",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 2,
+      "n_tokens": 28
+    },
+    {
+      "doc_id": "ferpa",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/ferpa.php",
+      "title": "Family Educational Rights and Privacy Act",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "2bb4a9a7ff81797e7fc8f9dfc44a4ae6aaeb3b3549cff2050f682a69cff9646e",
+      "crawl_ts": "2026-12-15T07:37:43+00:00",
+      "office": "Office of the Provost",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "June 18, 2018",
+      "last_updated_raw": "March 20, 2020",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 2,
+      "n_tokens": 50
+    },
+    {
+      "doc_id": "good-griffin",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/good-griffin.php",
+      "title": "Good Griffin Policy",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "ab0083961ab410cadb688941bc0c9586456983cb72acb84ac227cff148858d7a",
+      "crawl_ts": "2026-12-15T07:37:44+00:00",
+      "office": "Student Affairs",
+      "audience": [
+        "students"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "2018-08-01",
+      "last_updated_raw": "2024-08-15",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 2,
+      "n_tokens": 55
+    },
+    {
+      "doc_id": "honor-code",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/honor-code.php",
+      "title": "Honor Code",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "a30165d92a3476758b0d669e83ddce2bf833bd71bd6a37963cae50bca9dcdbe0",
+      "crawl_ts": "2026-12-15T07:37:45+00:00",
+      "office": "Student Affairs",
+      "audience": [
+        "students"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "February 28, 1997",
+      "last_updated_raw": "August 15, 2024",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 2,
+      "n_tokens": 50
+    },
+    {
+      "doc_id": "minimum-credits",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/minimum-credits.php",
+      "title": "Minimum Credits Policy",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "481519a4bd0033aaae8b339307b678310d48e62f1dda1dc6befa0357ae752553",
+      "crawl_ts": "2026-12-15T07:37:46+00:00",
+      "office": "University Registrar",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "August 30, 2023",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 9,
+      "n_tokens": 392
+    },
+    {
+      "doc_id": "missing-student-protocol",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/missing-student-protocol.php",
+      "title": "Missing Student Protocol",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "1acb50e686170ceba061eeeb8edeade225d4bc69c42866f8afeb59a9b6d0f647",
+      "crawl_ts": "2026-12-15T07:37:47+00:00",
+      "office": "Student Affairs",
+      "audience": [
+        "students",
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "February 19, 1990",
+      "last_updated_raw": "September 5, 2024",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 9,
+      "n_tokens": 436
+    },
+    {
+      "doc_id": "posthumous-degree-policy",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/posthumous-degree-policy.php",
+      "title": "The Troy Cullen Posthumous Degree Policy",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "63b8bc05930483c388b6e546132ab430931e6918e859028f7b7994064924db2a",
+      "crawl_ts": "2026-12-15T07:37:48+00:00",
+      "office": "Provost Office",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "March 1, 2024",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 27,
+      "n_tokens": 611
+    },
+    {
+      "doc_id": "preferred-name",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/preferred-name.php",
+      "title": "Process for Preferred Name, Personal Pronoun & Gender Identity Requests",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "4131b2aa13606778d7034819c7671eaaf018b7a47bf4f7d98b39382e16fcbb47",
+      "crawl_ts": "2026-12-15T07:37:49+00:00",
+      "office": "Registrar",
+      "audience": [
+        "students"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "October 16, 2019",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 26,
+      "n_tokens": 559
+    },
+    {
+      "doc_id": "state-authorization-professional-licensure",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/state-authorization-professional-licensure.php",
+      "title": "State Authorization and Professional Licensure Preparation Programs Policy",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "786dfe217fa6a76a0b7a01a909f43622614d205aa071f0497e41395bd162169f",
+      "crawl_ts": "2026-12-15T07:37:50+00:00",
+      "office": "Office of Institutional Accreditation & Effectiveness/Office of Compliance & Equity",
+      "audience": [
+        "students",
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "June 1, 2024",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 86,
+      "n_tokens": 3696
+    },
+    {
+      "doc_id": "student-ada",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-ada.php",
+      "title": "Student ADA/Rehabilitation Act Grievance & Appeal Procedure",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "084af0780b41a4b97711386b853eff62ec8b2e72462a63d2067b48b768b9a3d4",
+      "crawl_ts": "2026-12-15T07:37:51+00:00",
+      "office": "Compliance & Equity/Student Affairs",
+      "audience": [
+        "students"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "November 21, 2011",
+      "last_updated_raw": "August 25, 2025",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 55,
+      "n_tokens": 2386
+    },
+    {
+      "doc_id": "student-disability",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "title": "Student Disability Accommodation Policy and Procedure",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "8ff3cc2085a33565fd226416f1c060927ffbd5a20c6f48a2095119c0872d8d7d",
+      "crawl_ts": "2026-12-15T07:37:52+00:00",
+      "office": "Student Affairs/Compliance & Equity",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "October 1, 2011",
+      "last_updated_raw": "August 25, 2025",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 90,
+      "n_tokens": 4242
+    },
+    {
+      "doc_id": "student-handbook",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-handbook.php",
+      "title": "Student Handbook",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "90f609fba565d36e66561d33acd8e46c3d4cdbc2600bacd637b9c44f7439955a",
+      "crawl_ts": "2026-12-15T07:37:54+00:00",
+      "office": "Student Affairs",
+      "audience": [
+        "students"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "Current Academic Year",
+      "last_updated_raw": "August 1, 2024",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 2,
+      "n_tokens": 69
+    },
+    {
+      "doc_id": "student-organization-recognition",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-organization-recognition.php",
+      "title": "Student Organization Rights, Responsibilities, and Recognition Policy",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "21ba1be0f5ec81c4427a7b6800bdb37a111813e010159a8c35269ede2d4eb397",
+      "crawl_ts": "2026-12-15T07:37:55+00:00",
+      "office": "Student Leadership Development",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "February 28, 2026",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 54,
+      "n_tokens": 2303
+    },
+    {
+      "doc_id": "travel-advisory",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/travel-advisory.php",
+      "title": "Policy for Travel to University Travel Advisory Countries",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "2e9f790b3f262ef92c0c6a25ea510cabb49c8127fea4f7e1355d5c3340df892f",
+      "crawl_ts": "2026-12-15T07:37:56+00:00",
+      "office": "Reves Center for International Studies",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "February 6, 2012",
+      "last_updated_raw": "August 1, 2018",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 20,
+      "n_tokens": 908
+    },
+    {
+      "doc_id": "written-student-complaints",
+      "url": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/written-student-complaints.php",
+      "title": "Written Student Complaints Policy",
+      "category": "Academics & Student Life",
+      "source_type": "html",
+      "sha256": "eee839bbadafd4c779b02f1cb585b07a65721a90bdac0ebd38542e17452a72d1",
+      "crawl_ts": "2026-12-15T07:37:57+00:00",
+      "office": "Institutional Accreditation & Effectiveness and Compliance & Equity",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "August 15, 2023",
+      "last_updated_raw": "November 5, 2026",
+      "last_reviewed_raw": "",
+      "next_review_raw": "September 2029",
+      "n_blocks": 37,
+      "n_tokens": 1462
+    },
+    {
+      "doc_id": "access-control",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/access-control.php",
+      "title": "Access Control Policy for University Facilities",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "8190d58a00c90883b78b2a0ff9a078dbeafcfd8e80ecd25487b08a68c07901f1",
+      "crawl_ts": "2026-12-15T07:37:58+00:00",
+      "office": "Finance & Administration; Facilities Management",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "August 24, 2016",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 63,
+      "n_tokens": 3654
+    },
+    {
+      "doc_id": "approval-of-university-facility-and-grounds-changes",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/approval-of-university-facility-and-grounds-changes.php",
+      "title": "Approval of Maintenance, Repair, Modification, and Construction of University Facilities or on University Grounds",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "3fdbfa519bd126025c30248f661db5e9002eba39bb49923df3e3f6e08fdf4abe",
+      "crawl_ts": "2026-12-15T07:37:59+00:00",
+      "office": "Facilities Management",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "January 3, 2017",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 10,
+      "n_tokens": 560
+    },
+    {
+      "doc_id": "employee-dog",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/employee-dog.php",
+      "title": "Employee Dog Policy",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "381e447a5b2f7a73efb0e99eddaf49b0c8f54368c40b8ab6a696da37db8de7e2",
+      "crawl_ts": "2026-12-15T07:38:00+00:00",
+      "office": "Finance & Administration",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "1994",
+      "last_updated_raw": "January 8, 2016",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 8,
+      "n_tokens": 450
+    },
+    {
+      "doc_id": "energy-water-use",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/energy-water-use.php",
+      "title": "Energy & Water Use Policy",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "d8bcf4666b563f4cf1682be92a5c940a46cd827d9952a1fef5cf7e320b3342e5",
+      "crawl_ts": "2026-12-15T07:38:01+00:00",
+      "office": "Finance & Administration, Facilities Management",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "January 3, 2017",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 60,
+      "n_tokens": 1624
+    },
+    {
+      "doc_id": "general-parking",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/general-parking.php",
+      "title": "General Parking Regulations",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "0c26c9bc6335ca3bb156625e72e32e47b588d0bfc7db0cf7b8e3625413a20a1b",
+      "crawl_ts": "2026-12-15T07:38:03+00:00",
+      "office": "Parking Services",
+      "audience": [
+        "students",
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "Current Academic Year",
+      "last_updated_raw": "July 1, 2024",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 53,
+      "n_tokens": 2821
+    },
+    {
+      "doc_id": "off-street-traffic-parking",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/off-street-traffic-parking.php",
+      "title": "Off-Street Vehicular Traffic and Parking Policy",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "35cef0b6911cea0a5277159d39f53eca2ee85c1a329bd9f16dc7a22617ffb55d",
+      "crawl_ts": "2026-12-15T07:38:04+00:00",
+      "office": "Finance & Administration",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "January 3, 2017",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 21,
+      "n_tokens": 1110
+    },
+    {
+      "doc_id": "open-flames",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/open-flames.php",
+      "title": "Open Flames on Campus Regulation",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "bf4ec4ceb8a97a8bc816d0a6e4ffe3189e5e5e48a94d373381266fd99d3b1b17",
+      "crawl_ts": "2026-12-15T07:38:05+00:00",
+      "office": "Compliance & Equity",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "June 21, 2018",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 2,
+      "n_tokens": 34
+    },
+    {
+      "doc_id": "posting-chalking",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/posting-chalking.php",
+      "title": "Posting & Chalking On Campus Policy",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "a7f16e7ec046620826a016312280bc9d3d3f35fb9a02c35fab159d0fbb65c735",
+      "crawl_ts": "2026-12-15T07:38:06+00:00",
+      "office": "Compliance & Equity, Student Unions & Engagement",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "December 30, 2022",
+      "last_updated_raw": "August 26, 2024",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 55,
+      "n_tokens": 2001
+    },
+    {
+      "doc_id": "signage-plaque",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/signage-plaque.php",
+      "title": "Signage, Plaque and Wayfinding Maps Guidelines",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "c86ddc6dfeee40f75195c964ca93127897be84a2b74d307b9b498c93924f10df",
+      "crawl_ts": "2026-12-15T07:38:07+00:00",
+      "office": "University Operations",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "July 1, 2022",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 58,
+      "n_tokens": 2786
+    },
+    {
+      "doc_id": "smoking",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/smoking.php",
+      "title": "Smoking Policy",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "8955f8f6b72a69421b237653d6e56fc54bd319e9e419887fc22d4f9ad37087b1",
+      "crawl_ts": "2026-12-15T07:38:08+00:00",
+      "office": "Environment, Health & Safety Office",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "March 1, 2012",
+      "last_updated_raw": "July 1, 2019",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 27,
+      "n_tokens": 921
+    },
+    {
+      "doc_id": "tent-platform-amusement",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/tent-platform-amusement.php",
+      "title": "Tent, Platform (Stage) & Amusement Device Policy",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "32766019400393355248cc081d09df05dc2227a39e6db2df4f0e0041bcd77891",
+      "crawl_ts": "2026-12-15T07:38:09+00:00",
+      "office": "Facilities Management",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "April 14, 2015",
+      "last_updated_raw": "March 13, 2023",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 2,
+      "n_tokens": 57
+    },
+    {
+      "doc_id": "use-of-campus-facilities",
+      "url": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/use-of-campus-facilities.php",
+      "title": "Use of Campus Facilities and Property by Recognized Student Organizations and Individuals",
+      "category": "Campus Grounds & Facilities",
+      "source_type": "html",
+      "sha256": "2b516d9d2c2293c14d15d2756b071e4e1e891148b836a94fd4b8e73bb969a6d5",
+      "crawl_ts": "2026-12-15T07:38:11+00:00",
+      "office": "Student Unions & Engagement",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "September 12, 2018",
+      "last_updated_raw": "October 14, 2026",
+      "last_reviewed_raw": "",
+      "next_review_raw": "July 2029",
+      "n_blocks": 59,
+      "n_tokens": 3002
+    },
+    {
+      "doc_id": "acceptable-use-faculty-staff",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/acceptable-use-faculty-staff.php",
+      "title": "Acceptable Use Policy for Faculty & Staff",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "5434054244d3901cf491fe1691073738defeda57f24dea04a86bec80d6720937",
+      "crawl_ts": "2026-12-15T07:38:12+00:00",
+      "office": "Information Technology",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "manual",
+      "effective_date_raw": "Early 2000s",
+      "last_updated_raw": "June 1, 2024",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 16,
+      "n_tokens": 944
+    },
+    {
+      "doc_id": "acceptable-use-students",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/acceptable-use-students.php",
+      "title": "Acceptable Use Policy for Students",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "64bcd9e5cc8d7f5bfcb20dc0b1630c8feb911275d37b0bf457317b62c8fed950",
+      "crawl_ts": "2026-12-15T07:38:13+00:00",
+      "office": "Student Affairs",
+      "audience": [
+        "students"
+      ],
+      "audience_source": "manual",
+      "effective_date_raw": "Early 2000s",
+      "last_updated_raw": "",
+      "last_reviewed_raw": "April 1, 2025",
+      "next_review_raw": "",
+      "n_blocks": 31,
+      "n_tokens": 1156
+    },
+    {
+      "doc_id": "data-classification",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/data-classification.php",
+      "title": "Data Classification and Protection Policy",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "adc8950250301687de3cb4318c3246647380fd5c4e269729a0d4147af50f8f5b",
+      "crawl_ts": "2026-12-15T07:38:14+00:00",
+      "office": "Information Technology, Provost",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "2010",
+      "last_updated_raw": "July 17, 2026",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 163,
+      "n_tokens": 3167
+    },
+    {
+      "doc_id": "dept-org-web",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/dept-org-web.php",
+      "title": "Policy for Departmental & Organizational Websites",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "cf3817f1b9ba5eaca53c152be578ef9a6a37bc1e1076a8dd2c6187f886a3dfa9",
+      "crawl_ts": "2026-12-15T07:38:15+00:00",
+      "office": "Web Development & Strategy",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "",
+      "last_updated_raw": "",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 12,
+      "n_tokens": 609
+    },
+    {
+      "doc_id": "digital-accessibility",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/digital-accessibility.php",
+      "title": "Digital Accessibility Policy",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "2179156f12f7b79e50f5ab6c594e79af3cda726ec0b038a6a329efc273d5f38c",
+      "crawl_ts": "2026-12-15T07:38:16+00:00",
+      "office": "Information Technology",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "November 18, 2024",
+      "last_updated_raw": "March 6, 2025",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 14,
+      "n_tokens": 758
+    },
+    {
+      "doc_id": "elec-comm-social-media",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/elec-comm-social-media.php",
+      "title": "Use of Electronic Communications and Social Media Policy",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "318548ae0fa9f9fa1e424cef6cd1a317fe8278edfd3bc3d5408199bdf563a2bf",
+      "crawl_ts": "2026-12-15T07:38:17+00:00",
+      "office": "Human Resources",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "August 01, 2001",
+      "last_updated_raw": "January 4, 2024",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 2,
+      "n_tokens": 41
+    },
+    {
+      "doc_id": "granting-access-to-electronic-records",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/granting-access-to-electronic-records.php",
+      "title": "Policy on Access to Electronic Records",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "4e9b5141d97a3a066fbd21066389dbd7a37dd601da0f8c00039e9927c7dbd199",
+      "crawl_ts": "2026-12-15T07:38:19+00:00",
+      "office": "Information Security Office",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "2012",
+      "last_updated_raw": "",
+      "last_reviewed_raw": "December 1, 2023",
+      "next_review_raw": "",
+      "n_blocks": 32,
+      "n_tokens": 1489
+    },
+    {
+      "doc_id": "information-security-awareness-training",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/information-security-awareness-training.php",
+      "title": "Information Security Training and Awareness Policy",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "bca7235bc645e8e1a74e2cecb13ed5ee860447cd7ce7694dbded0abc8537fb25",
+      "crawl_ts": "2026-12-15T07:38:20+00:00",
+      "office": "Information Technology",
+      "audience": [
+        "students",
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "2006",
+      "last_updated_raw": "April 15, 2025",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 22,
+      "n_tokens": 752
+    },
+    {
+      "doc_id": "information-security",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/information-security.php",
+      "title": "Information Security Policy",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "4c98a12016f94c3f067b159186b7cbc482720d9ecdd68f4fca3714b851b10580",
+      "crawl_ts": "2026-12-15T07:38:21+00:00",
+      "office": "Information Technology",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "2006",
+      "last_updated_raw": "February 14, 2024",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 4,
+      "n_tokens": 529
+    },
+    {
+      "doc_id": "project-management",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/project-management.php",
+      "title": "Project Management Policy",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "46f2ac93d54b05f2d621ede90293d28c47d3aedade34be3bdf573139bb82a89b",
+      "crawl_ts": "2026-12-15T07:38:22+00:00",
+      "office": "Information Technology",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "2005",
+      "last_updated_raw": "March 27, 2025",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 14,
+      "n_tokens": 681
+    },
+    {
+      "doc_id": "red-flag-identity-theft",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/red-flag-identity-theft.php",
+      "title": "Policy on Identity Theft",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "c743415c3625f2a013abcd7e6f6c2461e959a355909712539f05bb485e67582e",
+      "crawl_ts": "2026-12-15T07:38:23+00:00",
+      "office": "Finance & Administration, Information Technology",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "February 10, 2017",
+      "last_updated_raw": "First Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 19,
+      "n_tokens": 774
+    },
+    {
+      "doc_id": "security-requirements-for-nonit-managed-assets",
+      "url": "https://www.wm.edu/offices/ce/policies/it-security/security-requirements-for-nonit-managed-assets.php",
+      "title": "Minimum Security Requirements for IT Assets",
+      "category": "IT & Security",
+      "source_type": "html",
+      "sha256": "f4912fe25d05ff52a5c7b3121f456c2ca61144496e6dd97fca2b1136ef061d75",
+      "crawl_ts": "2026-12-15T07:38:24+00:00",
+      "office": "Information Technology",
+      "audience": [],
+      "audience_source": "unknown",
+      "effective_date_raw": "March 5, 2026",
+      "last_updated_raw": "Second Version",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 34,
+      "n_tokens": 815
+    },
+    {
+      "doc_id": "pol-1-75-electronic-communications-and-social-media",
+      "url": "https://www.dhrm.virginia.gov/docs/default-source/hrpolicy/pol-1-75-electronic-communications-and-social-media.pdf",
+      "title": "Use of Electronic Communications & Social Media Policy",
+      "category": "IT & Security",
+      "source_type": "pdf",
+      "sha256": "1f57878ae7636b78c56892dee2b054d52e611d178509b65328ea1ff4bd3a2ba0",
+      "crawl_ts": "2026-12-15T07:38:19+00:00",
+      "office": "Human Resources",
+      "audience": [
+        "faculty_staff"
+      ],
+      "audience_source": "inferred",
+      "effective_date_raw": "",
+      "last_updated_raw": "",
+      "last_reviewed_raw": "",
+      "next_review_raw": "",
+      "n_blocks": 59,
+      "n_tokens": 3076
+    }
+  ],
+  "boilerplate_removed": [],
+  "exclusions": [
+    {
+      "url": "https://sacscoc.org/app/uploads/2019/08/Credit-Hours.pdf",
+      "reason": "pdf_host_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/academic-credit-hour.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/registrar/catalogs-calendars-exams/catalogs/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/awarding-transfer-credit.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/studentsuccess/studentaccessibilityservices/faculty/makingyourcourseaccessible/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/distance-education.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/policies/administration-and-operations/faculty-credentials.php",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/distance-education.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://sacscoc.org/app/uploads/2019/07/DistanceCorrespondenceEducation.pdf",
+      "reason": "pdf_host_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/distance-education.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/communityvalues/sarp/studenthandbook/handbook_appendix_3_events/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/event-alcoholic.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/registrar/confidentiality-privacy/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/ferpa.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/communityvalues/sarp/studenthandbook/handbook_appendix_4_goodgriffin/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/good-griffin.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/communityvalues/sarp/studenthandbook/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/honor-code.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://personalinfo.wm.edu",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/missing-student-protocol.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/policies/safety-related-policies-and-regulations/clery-compliance.php",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/missing-student-protocol.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/compliance/clery-act-compliance/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/missing-student-protocol.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/iae/state-authorization/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/state-authorization-professional-licensure.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/policies/audit-risk-and-compliance/student-discrimination-procedure.php",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-ada.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://cascade.wm.edu/render/page.act?id=6c6ca6f50a020f3936b8626ce1d3b4cd&confId=b5d90ed10a0a0a09001b4e6920e417af",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-ada.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/report/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-ada.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/registrar/confidentiality-privacy/ferpa-policy/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-ada.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://cascade.wm.edu/entity/open.act?type=page&id=6c6cb4510a020f3936b8626c61b3a7a4&confId=b5d90ed10a0a0a09001b4e6920e417af",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-ada.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/policies/audit-risk-and-compliance/religious-accommodations.php",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/studentsuccess/studentaccessibilityservices/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/studentsuccess/studentaccessibilityservices/new-students/documentation-guidelines/sas-provider-form.pdf",
+      "reason": "http_404",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/communityvalues/community-expectations/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/auxiliary/parkingandtransportation/transportation/limited-mobility-shuttle-service/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/advising/advising/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/residencelife/housing/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/studentsuccess/studentaccessibilityservices/students/how-to-request-accommodations/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/studentsuccess/studentaccessibilityservices/testing-center/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/equity/accessibility-at-wm/service_animals/requirements-guidelines/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/equity/accessibility-at-wm/service_animals/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/policies/audit-risk-and-compliance/discrimination.php",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-disability.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/communityvalues/sarp/studenthandbook/honorcode/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-organization-recognition.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-organization-recognition.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/policies/audit-risk-and-compliance/title-ix.php",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/student-organization-recognition.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/report/student/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/written-student-complaints.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/it/itrequests/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/access-control.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/policies/human-resources-personnel-policies/employee-reasonable-accomodation.php",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/employee-dog.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/auxiliary/parkingandtransportation/parking/rules-and-regulations/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/off-street-traffic-parking.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/publicsafety/riskmanagement/vehiclepolicy/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/off-street-traffic-parking.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/sponsoredprograms/researchcompliance/guidanceandprocedures/humansubjects/instructions/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/posting-chalking.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/universitycounsel/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/posting-chalking.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/deanofstudents/services/communityvalues/studenthandbook/student_code_of_conduct/iii_student_code_of_conduct/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/posting-chalking.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/facilities/departments-directors/opmaint/workorders/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/signage-plaque.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/about/visiting/campusmap/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/signage-plaque.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/facilities/about/directives/index",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/tent-platform-amusement.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/facilities/about/directives/directive510march2023.docx.pdf",
+      "reason": "http_404",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/sue/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/use-of-campus-facilities.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/compliance/freedom-of-expression/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/use-of-campus-facilities.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/sue/eventsandmeetings/rulesandregulations/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/use-of-campus-facilities.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/it/services/support/tsc/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/acceptable-use-faculty-staff.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/deanofstudents/services/communityvalues/studenthandbook/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/acceptable-use-students.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/it/services/webservices/creatingwebsites/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/acceptable-use-students.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://cascade.wm.edu/entity/open.act?type=page&id=1e7da45680ef3ce701e8bec9c2ea6a16&confId=fd04b40b80ef3ce60035025a04d32ded",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/data-classification.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/it/about/policiesstandards/data/removalofdata/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/data-classification.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/it/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/dept-org-web.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/it/about/policiesstandards/data/dataclassificationandprotection/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/dept-org-web.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/ce/about/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/digital-accessibility.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/it/services/accessibility/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/digital-accessibility.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/it/services/support/",
+      "reason": "linked_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/digital-accessibility.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://ieeexplore.ieee.org/iel5/9958/32013/01488512.pdf?tp=&arnumber=1488512&isnumber=32013",
+      "reason": "pdf_host_not_allowlisted",
+      "from": "https://www.wm.edu/offices/ce/policies/it-security/project-management.php",
+      "stage": "crawl"
+    },
+    {
+      "url": "https://www.wm.edu/offices/sustainability/documents/college_sustainability_policy.pdf",
+      "reason": "pdf_no_extractable_text (scanned; OCR not applied)",
+      "stage": "ingest"
+    }
+  ]
+}

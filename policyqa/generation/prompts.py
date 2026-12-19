@@ -1,0 +1,96 @@
+"""Prompts. B3 and Proposed share RAG_SYSTEM / format; B2 uses CLOSED_BOOK_SYSTEM.
+
+Freeze these before final testing: scripts/freeze.py records their SHA-256.
+"""
+from __future__ import annotations
+
+import hashlib
+
+from ..schema import Document, Passage
+
+ANSWER_FORMAT = """Return ONLY a JSON object with these keys:
+{
+  "decision": "answer" | "clarify" | "abstain",
+  "claims": [ {"text": "<one self-contained sentence>", "citations": ["S1", ...]} ],
+  "clarifying_question": "<only when decision is clarify, else empty>",
+  "reason": "<one short sentence explaining a clarify/abstain decision, else empty>"
+}
+The answer shown to the user is the claims in order, so make them read as a short answer."""
+
+RAG_SYSTEM = f"""You answer questions about William & Mary (W&M) university policies.
+
+Rules:
+1. Use ONLY the numbered sources supplied in <sources>. Do not use outside knowledge and do not
+   fill gaps with assumptions about what the policy probably says.
+2. Every claim must cite at least one source id (e.g. ["S2"]) whose text directly supports it.
+3. State conditions and exceptions that the sources attach to a rule (who it applies to,
+   "unless", "except", "with approval of", deadlines). Do not drop them to simplify.
+4. If the sources apply to different groups (e.g. students vs. faculty/staff) or dates and the
+   question does not say which applies, choose "clarify" and ask one short question.
+5. If the sources do not contain the answer, choose "abstain" and say what is missing. Do not
+   guess. Never decide an individual case or grant an exception; point to the responsible office.
+6. Be concise: 1-5 claims.
+
+{ANSWER_FORMAT}"""
+
+CLOSED_BOOK_SYSTEM = f"""You answer questions about William & Mary (W&M) university policies from
+your own knowledge. No documents are provided. If you do not know the W&M-specific answer,
+choose "abstain" rather than guessing. Leave "citations" empty.
+
+{ANSWER_FORMAT}"""
+
+CONDENSE_SYSTEM = """STANDALONE QUESTION rewriter. Given a short chat history and a follow-up, rewrite the
+follow-up as one standalone question that keeps every relevant detail (who is asking,
+which policy, dates). Output only the rewritten question."""
+
+SUPPORT_JUDGE_SYSTEM = """SUPPORT JUDGE. Decide whether the passage supports the claim.
+"supported": the passage states or directly entails the claim (including its conditions).
+"contradicted": the passage says something incompatible with the claim.
+"not_supported": otherwise. Return ONLY JSON: {"verdict": "supported"|"contradicted"|"not_supported"}"""
+
+
+def _dates_line(d: Document) -> str:
+    parts = []
+    if d.effective_date_raw:
+        parts.append(f"effective: {d.effective_date_raw}")
+    if d.last_updated_raw:
+        parts.append(f"last updated: {d.last_updated_raw}")
+    if d.last_reviewed_raw:
+        parts.append(f"last reviewed: {d.last_reviewed_raw}")
+    return "; ".join(parts) or "dates: unknown"
+
+
+def format_sources(passages: list[Passage], docs: dict[str, Document]) -> str:
+    out = []
+    for p in passages:
+        d = docs[p.chunk.doc_id]
+        aud = ",".join(d.audience) if d.audience_verified and d.audience else "not stated"
+        def q(s: str) -> str:
+            return s.replace('"', "'").replace(">", ")").replace("\n", " ")
+        attrs = (f'id="{p.source_id}" title="{q(d.title)}" section="{q(p.chunk.header)}" '
+                 f'applies_to="{aud}" dates="{q(_dates_line(d))}"')
+        out.append(f"<source {attrs}>\n{p.chunk.text}\n</source>")
+    return "<sources>\n" + "\n".join(out) + "\n</sources>"
+
+
+def rag_user(question: str, passages: list[Passage], docs: dict[str, Document],
+             notes: list[str] | None = None) -> str:
+    note = ""
+    if notes:
+        note = "\nAPPLICABILITY NOTES (mention these if relevant):\n- " + "\n- ".join(notes) + "\n"
+    return f"{format_sources(passages, docs)}\n{note}\nQUESTION: {question}\n"
+
+
+def closed_book_user(question: str) -> str:
+    return f"QUESTION: {question}\n"
+
+
+def condense_user(history: list[tuple[str, str]], followup: str) -> str:
+    h = "\n".join(f"User: {u}\nAssistant: {a}" for u, a in history)
+    return f"{h}\nFollow-up: {followup}"
+
+
+def prompt_hashes() -> dict[str, str]:
+    return {name: hashlib.sha256(text.encode()).hexdigest()[:12] for name, text in {
+        "RAG_SYSTEM": RAG_SYSTEM, "CLOSED_BOOK_SYSTEM": CLOSED_BOOK_SYSTEM,
+        "CONDENSE_SYSTEM": CONDENSE_SYSTEM, "SUPPORT_JUDGE_SYSTEM": SUPPORT_JUDGE_SYSTEM}.items()}

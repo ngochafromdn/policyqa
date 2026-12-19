@@ -1,0 +1,2 @@
+# Proposed: section chunks + verified metadata + hybrid retrieval + reranking + support checks.
+system: {name: proposed, type: rag}

@@ -1,0 +1,208 @@
+"""End-to-end systems: B1 (BM25 chunks), B2 (closed-book LLM), B3 (basic dense RAG), Proposed.
+
+Which system runs is decided entirely by the config (`system.type` + module switches), so
+incremental additions and removal ablations are just config overrides.
+"""
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+import yaml
+
+from .config import config_hash, resolve
+from .generation.llm import LLM, parse_json
+from .generation.prompts import (CLOSED_BOOK_SYSTEM, CONDENSE_SYSTEM, RAG_SYSTEM, closed_book_user,
+                                 condense_user, rag_user)
+from .retrieval.index import CorpusIndex
+from .retrieval.retriever import Retriever
+from .schema import Claim, Document, Response
+from .support.verify import SupportChecker, validate_citations
+
+
+class PolicyQA:
+    def __init__(self, cfg: dict, index: CorpusIndex | None = None):
+        self.cfg = cfg
+        self.sys = cfg.get("system", {"name": "proposed", "type": "rag"})
+        self.type = self.sys["type"]
+        self.index = index if index is not None or self.type == "closed_book" else CorpusIndex(cfg)
+        self.retriever = Retriever(self.index, cfg) if self.index is not None else None
+        self.llm = LLM(cfg["generation"]) if self.type != "retrieval_only" else None
+        self.support_on = cfg["support"]["enabled"] and self.type == "rag"
+        self.checker = SupportChecker(cfg["support"], self.llm) if self.support_on else None
+        office_file = resolve(cfg, cfg["support"]["office_directory"])
+        self.offices = yaml.safe_load(Path(office_file).read_text()) if office_file.exists() else {}
+        self.cfg_hash = config_hash(cfg)
+
+    @property
+    def docs(self) -> dict[str, Document]:
+        return self.index.docs if self.index is not None else {}
+
+    # ------------------------------------------------------------------ helpers
+    def contact_for(self, doc: Document | None) -> dict[str, str]:
+        fb = {"name": "W&M Policy Library", "url": self.cfg["support"]["fallback_contact_url"]}
+        if doc is None:
+            return fb
+        for k, v in (self.offices or {}).items():
+            if k.lower() in (doc.office or "").lower():
+                return {"name": v.get("name", k), "url": v.get("url", ""), "contact": v.get("contact", ""),
+                        "policy_url": doc.url}
+        return {"name": doc.office or fb["name"], "url": doc.url, "policy_url": doc.url}
+
+    def _usage(self, results, resp: Response) -> None:
+        it = sum(r.input_tokens for r in results)
+        ot = sum(r.output_tokens for r in results)
+        costs = [self.llm.cost(r) for r in results] if self.llm else []
+        resp.usage = {"input_tokens": it, "output_tokens": ot, "llm_calls": len(results),
+                      "cost_usd": (sum(costs) if costs and all(c is not None for c in costs) else None),
+                      "model": (results[0].model if results else (self.llm.model if self.llm else None)),
+                      "config_hash": self.cfg_hash}
+
+    def condense(self, history: list[tuple[str, str]], q: str, calls: list) -> str:
+        if not history or not self.llm or not self.cfg["generation"].get("condense_followups", True):
+            return q
+        h = history[-self.cfg["generation"].get("history_turns", 3):]
+        r = self.llm.complete(CONDENSE_SYSTEM, condense_user(h, q), json_mode=False, max_tokens=150)
+        calls.append(r)
+        return r.text.strip().strip('"') or q
+
+    # ------------------------------------------------------------------ main
+    def answer(self, question: str, history: list[tuple[str, str]] | None = None) -> Response:
+        t_all = time.perf_counter()
+        calls: list = []
+        resp = Response(question=question, system=self.sys["name"], decision="", answer="")
+        q = self.condense(history or [], question, calls)
+        resp.standalone_question = q
+
+        if self.type == "closed_book":
+            r = self.llm.complete(CLOSED_BOOK_SYSTEM, closed_book_user(q))
+            calls.append(r)
+            resp.raw_generation = r.text
+            self._apply_generation(resp, parse_json(r.text), passages=[])
+            resp.timings = {"generate_s": r.latency_s}
+            return self._finish(resp, calls, t_all)
+
+        rr = self.retriever.retrieve(q)
+        resp.passages = rr.passages
+        resp.retrieved_ids = [p.chunk.chunk_id for p in rr.passages]
+        resp.timings.update(rr.timings)
+        resp.flags.extend(rr.applicability.flags)
+        top_doc = self.docs[rr.passages[0].chunk.doc_id] if rr.passages else None
+
+        if self.type == "retrieval_only":   # B1
+            resp.decision = "retrieval_only"
+            resp.answer = "\n\n".join(f"[{p.source_id}] {p.chunk.header}\n{p.chunk.text}" for p in rr.passages)
+            return self._finish(resp, calls, t_all)
+
+        if rr.applicability.clarify:
+            resp.decision = "clarify"
+            resp.clarifying_question = rr.applicability.clarify
+            resp.answer = rr.applicability.clarify
+            return self._finish(resp, calls, t_all)
+
+        min_s = self.cfg["retrieval"]["reranker"].get("min_score")
+        if not rr.passages or (min_s is not None and rr.best_rerank is not None and rr.best_rerank < min_s):
+            resp.flags.append("low_retrieval_confidence")
+            return self._abstain(resp, "I couldn't find a policy passage that addresses this question.",
+                                 top_doc, calls, t_all)
+
+        t0 = time.perf_counter()
+        r = self.llm.complete(RAG_SYSTEM, rag_user(q, rr.passages, self.docs, rr.applicability.notes))
+        calls.append(r)
+        resp.timings["generate_s"] = time.perf_counter() - t0
+        resp.raw_generation = r.text
+        self._apply_generation(resp, parse_json(r.text), rr.passages)
+        if resp.decision == "parse_error":
+            resp.flags.append("parse_error")
+            return self._abstain(resp, "I couldn't produce a reliable answer.", top_doc, calls, t_all)
+
+        if self.support_on and resp.decision == "answer":
+            t1 = time.perf_counter()
+            self.checker.check(resp.claims, rr.passages)
+            resp.timings["support_s"] = time.perf_counter() - t1
+            self._enforce_support(resp, top_doc)
+        elif resp.decision in ("abstain", "clarify") and not resp.contact:
+            resp.contact = self.contact_for(top_doc)
+
+        if resp.decision in ("answer", "limited") and rr.applicability.notes:
+            resp.answer += "\n\nNote: " + " ".join(rr.applicability.notes)
+        return self._finish(resp, calls, t_all)
+
+    # ------------------------------------------------------------------ steps
+    def _apply_generation(self, resp: Response, data: dict | None, passages) -> None:
+        if not isinstance(data, dict):
+            resp.decision = "parse_error"
+            return
+        dec = str(data.get("decision", "answer")).lower().strip()
+        resp.decision = dec if dec in ("answer", "clarify", "abstain") else "answer"
+        claims = []
+        for c in data.get("claims") or []:
+            if isinstance(c, dict) and str(c.get("text", "")).strip():
+                cites = c.get("citations") or []
+                cites = [cites] if isinstance(cites, str) else [str(x).strip("[] ") for x in cites]
+                claims.append(Claim(text=str(c["text"]).strip(), citations=cites))
+        resp.claims = claims
+        invalid = validate_citations(claims, passages)
+        if invalid:
+            resp.flags.append(f"invalid_citations:{','.join(sorted(set(invalid)))}")
+        if resp.decision == "clarify":
+            resp.clarifying_question = str(data.get("clarifying_question") or data.get("reason") or "")
+            resp.answer = resp.clarifying_question
+        elif resp.decision == "abstain":
+            resp.answer = str(data.get("reason") or "The policies I have do not answer this.")
+        else:
+            if not claims:
+                resp.decision = "abstain"
+                resp.answer = str(data.get("reason") or "No answer could be produced.")
+            else:
+                resp.answer = self.render_claims(claims)
+
+    @staticmethod
+    def render_claims(claims: list[Claim]) -> str:
+        parts = []
+        for c in claims:
+            cites = c.valid_citations or c.citations
+            parts.append(c.text + ("" if not cites else " " + "".join(f"[{i}]" for i in cites)))
+        return " ".join(parts)
+
+    def _enforce_support(self, resp: Response, top_doc) -> None:
+        claims = resp.claims
+        supported = [c for c in claims if c.supported]
+        if any(c.contradicted for c in claims):
+            resp.flags.append("conflicting_evidence")
+        frac = len(supported) / len(claims) if claims else 0.0
+        resp.flags.append(f"supported_fraction:{frac:.2f}")
+        cited_doc = None
+        for c in claims:
+            for sid in c.valid_citations:
+                p = next((p for p in resp.passages if p.source_id == sid), None)
+                if p:
+                    cited_doc = self.docs[p.chunk.doc_id]
+                    break
+            if cited_doc:
+                break
+        contact = self.contact_for(cited_doc or top_doc)
+        if frac >= self.cfg["support"]["min_supported_fraction"]:
+            return
+        resp.contact = contact
+        if supported:
+            resp.decision = "limited"
+            resp.claims = supported
+            resp.answer = (self.render_claims(supported) +
+                           f"\n\nI could not verify the rest of the answer against the policy text. "
+                           f"For anything else, please contact {contact['name']}: {contact['url']}")
+        else:
+            resp.decision = "abstain"
+            resp.answer = ("I couldn't find policy text that clearly supports an answer. "
+                           f"Please contact {contact['name']}: {contact['url']}")
+
+    def _abstain(self, resp: Response, msg: str, doc, calls, t_all) -> Response:
+        resp.decision = "abstain"
+        resp.contact = self.contact_for(doc)
+        resp.answer = f"{msg} Please contact {resp.contact['name']}: {resp.contact['url']}"
+        return self._finish(resp, calls, t_all)
+
+    def _finish(self, resp: Response, calls, t_all) -> Response:
+        resp.timings["total_s"] = time.perf_counter() - t_all
+        self._usage(calls, resp)
+        return resp
