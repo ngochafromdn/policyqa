@@ -1,0 +1,50 @@
+{
+  "kind": "engineering smoke check; not benchmark results",
+  "created_at": "2026-12-19T13:25:24.438113+00:00",
+  "system": "local_bm25_rag",
+  "model": "policyqa-local",
+  "probes": [
+    {
+      "question": "I'm on the faculty. Can I share my W&M password with a colleague?",
+      "response": {
+        "decision": "clarify",
+        "answer": "Can this policy be applied to faculty members?",
+        "direct_answer": [
+          {
+            "text": "Can this policy be applied to faculty members?",
+            "citations": []
+          }
+        ],
+        "explanation": [],
+        "next_steps": [
+          {
+            "text": "Share only the non-sensitive context needed to clarify your question.",
+            "citations": []
+          }
+        ],
+        "sources": [],
+        "contact": {
+          "name": "Technology Support Center (Information Technology)",
+          "url": "https://www.wm.edu/offices/it/services/support/tsc/index.php"
+        },
+        "disclaimer": "AI-powered informational tool. Not an official William & Mary representative or decision-maker.",
+        "limited_notice": null,
+        "recommendation_notice": "General guidance; not an official decision.",
+        "standalone_question": "I'm on the faculty. Can I share my W&M password with a colleague?"
+      },
+      "usage": {
+        "input_tokens": 3384,
+        "output_tokens": 80,
+        "llm_calls": 1,
+        "cost_usd": 0.0,
+        "model": "policyqa-local",
+        "config_hash": "7a66af990194"
+      },
+      "timings": {
+        "retrieve_s": 0.8760274579981342,
+        "generate_s": 119.62726662500063,
+        "total_s": 120.57132716600609
+      }
+    }
+  ]
+}

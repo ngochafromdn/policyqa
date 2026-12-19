@@ -2,7 +2,8 @@
 
 ## Easiest on this Mac
 
-From the project folder:
+On this Mac, double-click **Start Policy Assistant.command** in the project folder.
+Or run this from a terminal:
 
 ```bash
 bash scripts/start_local.sh
@@ -11,8 +12,19 @@ bash scripts/start_local.sh
 Open **http://127.0.0.1:8000**. Keep the terminal open; press Ctrl+C to stop.
 The launcher installs app dependencies, builds the frontend, starts Ollama if needed,
 fetches the model if missing, and configures an 8,192-token context. It uses an
-installed Ollama or the official portable copy in `.local/ollama/` on this machine.
+installed Ollama or the official portable compatibility copy in `.local/ollama-compat/` on this machine.
 No paid API key is needed. The first answer can take a few minutes.
+
+If Apple Metal initialization stalls, stop the app and use the CPU fallback:
+
+```bash
+POLICYQA_CPU=1 bash scripts/start_local.sh
+```
+
+CPU inference is slower. On this macOS 14.2.1/M1 machine, the official 0.40.24 runtime
+stalled during Metal initialization; an official portable 0.18.0 compatibility runtime
+was also installed locally. Model files are shared, so this did not require a second
+generator download. Prefer a supported current runtime on other machines.
 
 On a new Mac/Linux computer, first install Python 3.11+, Node.js 22.12+ (prefer LTS),
 and [Ollama](https://ollama.com/download). Allow at least 5 GB of free disk space;
@@ -35,8 +47,8 @@ docker compose up --build
 Open **http://localhost:8000** after the model download finishes. The model stays in
 Docker's `models` volume for reuse. `docker compose down` stops the app while retaining
 that volume. This CPU-only configuration favors portability; on Apple Silicon,
-native Ollama is preferable for GPU acceleration. Docker was prepared here but must
-be verified on a machine with Docker installed.
+native Ollama is preferable for GPU acceleration. The Compose configuration passes validation, but container startup was not tested
+because the Docker daemon was unavailable on this machine.
 
 ## Existing OpenAI-compatible model server
 
@@ -81,7 +93,7 @@ explicit HTTP fixtures for reliable UI checks; they are not model-quality result
 ## What is and is not included
 
 - Existing `PolicyQA.answer()` remains the backend; this app does not replace RAG.
-- `configs/local.yaml`: section chunks, English-stemmed BM25, audience handling,
+- `configs/local.yaml`: section chunks, English-stemmed BM25, verified-audience preference,
   local generation, and LLM support checks. The same small model generates and
   judges claims; correlated errors remain possible.
 - `configs/systems/proposed.yaml`: full hybrid retrieval, reranking, and NLI research

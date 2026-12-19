@@ -13,6 +13,7 @@ if ! command -v python3 >/dev/null 2>&1; then
   echo 'Install Python 3.11+ from https://python.org, then run again.'; exit 1
 fi
 ollama_bin="$(command -v ollama || true)"
+if [ -z "$ollama_bin" ] && [ -x .local/ollama-compat/ollama ]; then ollama_bin="$PWD/.local/ollama-compat/ollama"; fi
 if [ -z "$ollama_bin" ] && [ -x .local/ollama/ollama ]; then ollama_bin="$PWD/.local/ollama/ollama"; fi
 if [ -z "$ollama_bin" ]; then
   echo 'Install and open Ollama from https://ollama.com/download, then run this script again.'; exit 1
@@ -34,7 +35,9 @@ if ! "$ollama_bin" show qwen2.5:3b >/dev/null 2>&1; then
   "$ollama_bin" pull qwen2.5:3b
 fi
 # Explicit context size avoids silently truncating the five policy passages.
-"$ollama_bin" create policyqa-local -f configs/Modelfile
+model_file=configs/Modelfile
+if [ "${POLICYQA_CPU:-0}" = 1 ]; then model_file=configs/Modelfile.cpu; fi
+"$ollama_bin" create policyqa-local -f "$model_file"
 export POLICYQA_MODEL="${POLICYQA_MODEL:-policyqa-local}"
 python3 -m venv .venv
 .venv/bin/python -m pip install --no-cache-dir -q -r requirements-app.txt

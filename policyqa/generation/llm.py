@@ -55,7 +55,7 @@ class LLM:
         if self.provider == "anthropic":
             resp = _retry(lambda: client.messages.create(
                 model=self.model, system=system, max_tokens=mt, temperature=self.g["temperature"],
-                messages=[{"role": "user", "content": user}]))
+                messages=[{"role": "user", "content": user}]), tries=self.g.get("retry_attempts", 4))
             text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
             return LLMResult(text, resp.usage.input_tokens, resp.usage.output_tokens,
                              time.perf_counter() - t0, self.model)
@@ -64,7 +64,7 @@ class LLM:
                       messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
             if json_mode:
                 kw["response_format"] = {"type": "json_object"}
-            resp = _retry(lambda: client.chat.completions.create(**kw))
+            resp = _retry(lambda: client.chat.completions.create(**kw), tries=self.g.get("retry_attempts", 4))
             u = resp.usage
             return LLMResult(resp.choices[0].message.content or "", getattr(u, "prompt_tokens", 0),
                              getattr(u, "completion_tokens", 0), time.perf_counter() - t0, self.model)

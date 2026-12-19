@@ -1,0 +1,186 @@
+{
+  "kind": "engineering smoke check; not benchmark results",
+  "created_at": "2026-12-19T13:27:36.805035+00:00",
+  "system": "local_bm25_rag",
+  "model": "policyqa-local",
+  "probes": [
+    {
+      "question": "I'm on the faculty. Can I share my W&M password with a colleague?",
+      "response": {
+        "decision": "limited",
+        "answer": "I found relevant policy text, but couldn't confidently interpret it. Here is the exact excerpt from the policy for your audience:\n\n6. Any user IDs and passwords assigned to a faculty or staff member shall be used only by that faculty or staff member and shall not be shared with others. [S1]",
+        "direct_answer": [
+          {
+            "text": "I found relevant policy text, but couldn't confidently interpret it. The exact excerpt is shown below.",
+            "citations": []
+          }
+        ],
+        "explanation": [
+          {
+            "text": "6. Any user IDs and passwords assigned to a faculty or staff member shall be used only by that faculty or staff member and shall not be shared with others.",
+            "citations": [
+              "S1"
+            ]
+          }
+        ],
+        "next_steps": [
+          {
+            "text": "Review the cited policy and confirm how it applies to your situation with the responsible office.",
+            "citations": []
+          }
+        ],
+        "sources": [
+          {
+            "id": "S1",
+            "title": "Acceptable Use Policy for Faculty & Staff",
+            "url": "https://www.wm.edu/offices/ce/policies/it-security/acceptable-use-faculty-staff.php",
+            "sections": [
+              "(intro)"
+            ],
+            "pages": [],
+            "excerpt": "This policy of William & Mary views administrative data, third-party proprietary information, and university information systems as critical business assets. Misuse or damage of administrative data, third-party proprietary information, or university information systems may be as costly to W&M as misuse or damage of physical property. University employees are responsible for the protection and proper use of university administrative data, third-party proprietary information, and information systems according to the policy provisions set forth below. In addition to this policy, individuals and departments are required to abide by the Data Classification and Protection policy, which details the minimum security requirements for the administration of sensitive data. Please read this and all other information security policies and standards carefully before acknowledging awareness of their provisions.\n1. Restricted W&M administrative data and third-party proprietary information (e.g., licensed software and designated portions of vendor contracts) in the custody of university staff members shall be used only for official university business and as necessary for the performance of assigned duties. Restricted W&M information includes student records that are confidential under the Family Educational Rights and Privacy Act (FERPA 1974, as amended), personnel records, and other data to which limited access is subject to prior administrative approval.\n2. University administrative data or third-party proprietary information shall not be altered or changed in any way except as authorized in the appropriate performance of assigned duties.\n3. University administrative data or third-party proprietary information shall not be divulged to anyone unless their relationship with W&M as an employee, customer, vendor, or contracted temporary employee warrants disclosure and is authorized or required by law and university policy.\n4. Unless publicly available, university administrative data shall only be accessed by staff members who are specifically authorized to do so.\n5. University information systems shall not be used for personal economic benefit or for political advocacy. Occasional use (e.g., email, web) of W&M information systems for personal use is acceptable if it does not interfere with a staff member's job performance. Any use of a staff member's private office for external paid employment is also subject to university review as specified in the W&M's Policy on External Paid Employment (approved by the Board of Visitors, 2 February 1996).\n6. Any user IDs and passwords assigned to a faculty or staff member shall be used only by that faculty or staff member and shall not be shared with others.",
+            "office": "Information Technology",
+            "effective_date": "Early 2000s",
+            "updated_date": "June 1, 2024",
+            "reviewed_date": null,
+            "retrieved_at": "2026-12-15T07:38:12+00:00"
+          }
+        ],
+        "contact": {
+          "name": "Technology Support Center (Information Technology)",
+          "url": "https://www.wm.edu/offices/it/services/support/tsc/index.php"
+        },
+        "disclaimer": "AI-powered informational tool. Not an official William & Mary representative or decision-maker.",
+        "limited_notice": "Source excerpt only; please confirm its application with the responsible office.",
+        "recommendation_notice": "General guidance; not an official decision.",
+        "standalone_question": "I'm on the faculty. Can I share my W&M password with a colleague?"
+      },
+      "usage": {
+        "input_tokens": 3384,
+        "output_tokens": 80,
+        "llm_calls": 1,
+        "cost_usd": 0.0,
+        "model": "policyqa-local",
+        "config_hash": "add11c23fd42"
+      },
+      "timings": {
+        "retrieve_s": 2.7664909580053063,
+        "generate_s": 27.67397016698669,
+        "total_s": 30.469947458987008
+      }
+    }
+  ],
+  "config": {
+    "paths": {
+      "data_dir": "data",
+      "raw_dir": "data/raw",
+      "corpus_file": "data/corpus/documents.jsonl",
+      "manifest_file": "data/corpus/manifest.json",
+      "index_dir": "data/index",
+      "runs_dir": "runs"
+    },
+    "crawl": {
+      "seeds": [
+        "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/",
+        "https://www.wm.edu/offices/ce/policies/it-security/",
+        "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/"
+      ],
+      "allow_prefixes": [
+        "https://www.wm.edu/offices/ce/policies/academic-affairs-student-life/",
+        "https://www.wm.edu/offices/ce/policies/it-security/",
+        "https://www.wm.edu/offices/ce/policies/campus-grounds-and-facilities/"
+      ],
+      "pdf_allow_hosts": [
+        "www.wm.edu",
+        "wm.edu",
+        "www.dhrm.virginia.gov"
+      ],
+      "extra_urls": [],
+      "pilot_only": [],
+      "delay_seconds": 1.0,
+      "timeout_seconds": 30,
+      "user_agent": "PolicyQA-course-project/0.1 (William & Mary Deep Learning course; contact: hha@wm.edu)"
+    },
+    "ingest": {
+      "min_block_chars": 3,
+      "boilerplate_min_docs": 5,
+      "boilerplate_min_frac": 0.3,
+      "min_doc_tokens": 15
+    },
+    "chunking": {
+      "strategy": "section",
+      "section": {
+        "min_tokens": 200,
+        "max_tokens": 500,
+        "carry_lead_in": true
+      },
+      "fixed": {
+        "size_tokens": 512,
+        "overlap_tokens": 64
+      },
+      "prefix_heading_in_text": true
+    },
+    "retrieval": {
+      "mode": "bm25",
+      "candidates_per_retriever": 50,
+      "rrf_k": 60,
+      "top_k": 5,
+      "embedder": {
+        "model": "BAAI/bge-base-en-v1.5",
+        "query_prefix": "Represent this sentence for searching relevant passages: ",
+        "passage_prefix": "",
+        "batch_size": 32,
+        "device": null
+      },
+      "reranker": {
+        "enabled": false,
+        "model": "BAAI/bge-reranker-base",
+        "rerank_top_n": 30,
+        "window_tokens": 256,
+        "min_score": null
+      },
+      "filters": {
+        "enabled": true,
+        "clarify_on_audience_conflict": true
+      },
+      "bm25_stemming": true,
+      "verified_audience_boost": 1.5
+    },
+    "generation": {
+      "provider": "openai",
+      "model": "policyqa-local",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "temperature": 0.0,
+      "max_tokens": 800,
+      "timeout_seconds": 180,
+      "price_input_per_mtok": 0,
+      "price_output_per_mtok": 0,
+      "condense_followups": true,
+      "history_turns": 3,
+      "retry_attempts": 1,
+      "excerpt_on_redundant_clarification": true
+    },
+    "support": {
+      "enabled": true,
+      "method": "llm",
+      "nli_model": "cross-encoder/nli-deberta-v3-base",
+      "nli_top_windows": 8,
+      "entail_threshold": 0.5,
+      "contradict_threshold": 0.7,
+      "min_supported_fraction": 1.0,
+      "office_directory": "configs/offices.yaml",
+      "fallback_contact_url": "https://www.wm.edu/offices/ce/policies/"
+    },
+    "seed": 13,
+    "system": {
+      "name": "local_bm25_rag",
+      "type": "rag"
+    }
+  },
+  "prompt_hashes": {
+    "RAG_SYSTEM": "edff642b69a1",
+    "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+    "CONDENSE_SYSTEM": "78c11baa3e9f",
+    "SUPPORT_JUDGE_SYSTEM": "df09030450e9"
+  }
+}

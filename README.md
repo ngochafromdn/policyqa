@@ -17,6 +17,8 @@ bash scripts/start_local.sh
 ```
 
 This uses a separate lightweight laptop profile, not the full Proposed research system.
+
+![W&M Policy Assistant desktop interface](docs/images/app-desktop.png)
 PolicyQA answers W&M policy questions with retrieval-augmented generation (RAG), cites the
 policy sections it used, and asks for clarification or abstains when the evidence is not
 enough. We test whether **section-preserving chunks, verified metadata, hybrid retrieval,

@@ -16,6 +16,7 @@ from .generation.prompts import (CLOSED_BOOK_SYSTEM, CONDENSE_SYSTEM, RAG_SYSTEM
                                  condense_user, rag_user)
 from .retrieval.index import CorpusIndex
 from .retrieval.retriever import Retriever
+from .retrieval.applicability import question_audience, doc_matches_audience
 from .schema import Claim, Document, Response
 from .support.verify import SupportChecker, validate_citations
 
@@ -118,6 +119,10 @@ class PolicyQA:
             resp.flags.append("parse_error")
             return self._abstain(resp, "I couldn't produce a reliable answer.", top_doc, calls, t_all)
 
+        if (resp.decision == "clarify" and
+                self.cfg["generation"].get("excerpt_on_redundant_clarification", False)):
+            self._recover_redundant_clarification(resp, q)
+
         if self.support_on and resp.decision == "answer":
             t1 = time.perf_counter()
             calls.extend(self.checker.check(resp.claims, rr.passages) or [])
@@ -125,13 +130,47 @@ class PolicyQA:
             if self.cfg["support"]["method"] != "none":
                 self._enforce_support(resp, top_doc)
         elif resp.decision in ("abstain", "clarify") and not resp.contact:
-            resp.contact = self.contact_for(top_doc)
+            resp.contact = self.contact_for(None)
 
         if resp.decision in ("answer", "limited") and rr.applicability.notes:
             resp.answer += "\n\nNote: " + " ".join(rr.applicability.notes)
         return self._finish(resp, calls, t_all)
 
     # ------------------------------------------------------------------ steps
+    def _recover_redundant_clarification(self, resp: Response, question: str) -> None:
+        """Offer a literal excerpt if a small model asks for an already supplied audience.
+
+        This is explicitly a limited source excerpt, not a synthesized policy judgment.
+        No inferred metadata or model-written paraphrase is promoted to a verified fact.
+        """
+        audience = question_audience(question)
+        if not audience or not question_audience(resp.clarifying_question):
+            return
+        tokens = set(self.index.lexical_tokens(question))
+        candidates = []
+        for p in resp.passages:
+            doc = self.docs[p.chunk.doc_id]
+            if doc_matches_audience(doc, audience) is not True or "all" in doc.audience:
+                continue
+            for line in p.chunk.text.splitlines():
+                line = line.strip()
+                overlap = len(tokens & set(self.index.lexical_tokens(line)))
+                if overlap >= 2:
+                    candidates.append((overlap, p, line))
+        if not candidates:
+            return
+        _, passage, excerpt = max(candidates, key=lambda item: item[0])
+        resp.decision = "limited"
+        resp.clarifying_question = ""
+        resp.flags.append("literal_excerpt_fallback")
+        resp.claims = [Claim(text=excerpt, citations=[passage.source_id],
+                             valid_citations=[passage.source_id], supported=True,
+                             support_scores={"literal_source_match": 1.0}, section="explanation")]
+        resp.contact = self.contact_for(self.docs[passage.chunk.doc_id])
+        resp.answer = ("I found relevant policy text, but couldn't confidently interpret it. "
+                       "Here is the exact excerpt from the policy for your audience:\n\n" +
+                       self.render_claims(resp.claims))
+
     def _apply_generation(self, resp: Response, data: dict | None, passages) -> None:
         if not isinstance(data, dict):
             resp.decision = "parse_error"
@@ -218,7 +257,7 @@ class PolicyQA:
 
     def _abstain(self, resp: Response, msg: str, doc, calls, t_all) -> Response:
         resp.decision = "abstain"
-        resp.contact = self.contact_for(doc)
+        resp.contact = self.contact_for(None)
         resp.answer = f"{msg} Please contact {resp.contact['name']}: {resp.contact['url']}"
         return self._finish(resp, calls, t_all)
 
