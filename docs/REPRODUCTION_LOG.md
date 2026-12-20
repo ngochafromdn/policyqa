@@ -52,3 +52,24 @@ Mock runs were deleted afterwards; none of them belong in any results table.
 - Human verification of the pilot examples and the 300-question benchmark, the dev/test
   split, `freeze.py`, held-out runs, ablations, blind grading, failure analysis, report,
   slides and the demo rehearsal (see `docs/FINAL_PROJECT.md`).
+
+---
+
+# Reproduction log — 2026-12-19 (GPU check, NVIDIA GB10)
+
+Engineering check on an aarch64 machine with an NVIDIA GB10 GPU (driver 580, CUDA 13.0),
+Python 3.13. **Not benchmark results**: the generator was the mock provider.
+
+- Install: `pip install torch --index-url https://download.pytorch.org/whl/cu130` first (the
+  PyPI aarch64 wheel is CPU-only), then `requirements.txt` and `requirements-app.txt`.
+  Versions: torch 2.14.1+cu130, transformers 5.27.1, sentence-transformers 6.3.0,
+  tiktoken 0.14.0, rank-bm25 0.2.2, snowballstemmer 3.2.1, pymupdf 2.3.
+- `pytest`: 32 passed (25 existing + 7 for the review tool).
+- `build_index.py` (Proposed + B3): **15 s**. Proposed **190** chunks (matches the README; the
+  cloud CPU run above got 185), B3 163 chunks. Python and tiktoken versions match the cloud run
+  (torch differs, 2.14.1 vs 2.16.0, but chunking does not use it), so the 185/190 difference
+  is still unexplained; compare `chunks.jsonl` across machines before `freeze.py`.
+- `ask.py` Proposed with the mock LLM: the first question takes ~19–36 s (model loading); after
+  that ~0.5 s per question (rerank ~0.4 s, NLI ~0.08 s). Peak GPU memory 2.7 GB.
+- The wrong-audience case from observation 2 above reproduces: Distance Education ranks S1
+  (0.985) over the faculty/staff AUP (0.979) for the faculty password question.
