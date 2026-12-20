@@ -92,6 +92,10 @@ support:
   method: minicheck            # minicheck | nli | llm | none
   minicheck_model: lytang/MiniCheck-RoBERTa-Large
   minicheck_threshold: 0.5
+  revise:                      # repair before removal (Proposed): rewrite unsupported claims from
+    enabled: true              # their cited passages, re-check, else quote the best source sentence
+    quote_fallback: true
+    max_tokens: 600
   nli_model: cross-encoder/nli-deberta-v3-base   # method=nli, and the post-hoc judge in score.py for every system
   nli_top_windows: 8           # short premise windows per claim (ranked by overlap) sent to NLI
   entail_threshold: 0.5

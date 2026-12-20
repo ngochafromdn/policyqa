@@ -84,6 +84,24 @@ def candidate_premises(claim: str, texts: list[str], top_n: int = 8) -> list[str
     return prem
 
 
+def best_source_sentence(claim: str, texts: list[str], min_overlap: int = 2,
+                         min_frac: float = 0.5) -> tuple[int, str] | None:
+    """Verbatim sentence/list item from the cited texts that best matches the claim, or None
+    when none shares enough content words with it (index of the text, sentence)."""
+    qt = set(bm25_tokenize(claim))
+    if not qt:
+        return None
+    best = None
+    for ti, t in enumerate(texts):
+        for u in _units(t):
+            ov = len(qt & set(bm25_tokenize(u)))
+            if best is None or ov > best[0]:
+                best = (ov, ti, u)
+    if best is None or best[0] < min_overlap or best[0] < min_frac * len(qt):
+        return None
+    return best[1], best[2]
+
+
 def _best_sentences(claim: str, texts: list[str], k: int = 4) -> str:
     qt = set(bm25_tokenize(claim))
     sents = [s for t in texts for s in _units(t)]

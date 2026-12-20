@@ -24,3 +24,4 @@ removal:
   - {name: Proposed-rerank, base: configs/systems/proposed.yaml, set: [retrieval.reranker.enabled=false]}
   - {name: Proposed-applicability, base: configs/systems/proposed.yaml, set: [retrieval.filters.enabled=false]}
   - {name: Proposed-support, base: configs/systems/proposed.yaml, set: [support.enabled=false]}
+  - {name: Proposed-revise, base: configs/systems/proposed.yaml, set: [support.revise.enabled=false]}

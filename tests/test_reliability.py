@@ -202,3 +202,52 @@ def test_openai_provider_can_disable_thinking():
     llm.g["enable_thinking"] = None
     llm.complete("system", "user")
     assert "extra_body" not in seen
+
+
+def _revise_engine(evidence, output, revision, supported_texts):
+    qa = engine(evidence, output)
+
+    def complete(system, user, **kw):
+        if 'SUPPORT JUDGE' in system:
+            claim = user.rsplit('CLAIM:', 1)[-1].strip()
+            return LLMResult(json.dumps({'verdict': 'supported' if claim in supported_texts else 'not_supported'}),
+                             10, 5, .01, 'test')
+        if 'CLAIM REVISER' in system:
+            return LLMResult(json.dumps({'revisions': revision}), 10, 5, .01, 'test')
+        return LLMResult(output, 10, 5, .01, 'test')
+    qa.llm.complete = complete
+    qa.cfg['support']['revise'] = {'enabled': True, 'quote_fallback': True}
+    return qa
+
+
+def test_unsupported_claim_is_revised_and_rechecked(evidence):
+    out = json.dumps({'decision': 'answer', 'claims': [{'text': 'Passwords must never be shared with anyone ever.', 'citations': ['S1']}]})
+    qa = _revise_engine(evidence, out, [{'id': 0, 'text': 'Passwords shall not be shared.'}], {'Passwords shall not be shared.'})
+    r = qa.answer('Can I share my password?')
+    assert r.decision == 'answer'
+    assert r.claims[0].text == 'Passwords shall not be shared.'
+    assert 'revised_claims:1' in r.flags
+
+
+def test_failed_revision_falls_back_to_verbatim_quote(evidence):
+    out = json.dumps({'decision': 'answer', 'claims': [{'text': 'Passwords shall not be shared with roommates.', 'citations': ['S1'], 'section': 'explanation'}]})
+    qa = _revise_engine(evidence, out, [{'id': 0, 'text': 'Roommates may share passwords.'}], set())
+    r = qa.answer('Can I share my password with my roommate?')
+    assert r.decision == 'answer'
+    assert r.claims[0].text == 'Passwords shall not be shared.'
+    assert r.claims[0].support_scores == {'literal_source_match': 1.0}
+    assert 'quoted_claims:1' in r.flags
+
+
+def test_unrepairable_claim_is_still_removed(evidence):
+    out = json.dumps({'decision': 'answer', 'claims': [{'text': 'The library opens at 8 a.m. on weekdays.', 'citations': ['S1']}]})
+    qa = _revise_engine(evidence, out, [{'id': 0, 'text': ''}], set())
+    r = qa.answer('When does the library open?')
+    assert r.decision == 'abstain' and not r.claims
+
+
+def test_direct_answer_is_never_replaced_by_a_quote(evidence):
+    out = json.dumps({'decision': 'answer', 'claims': [{'text': 'Passwords shall not be shared with roommates.', 'citations': ['S1'], 'section': 'direct_answer'}]})
+    qa = _revise_engine(evidence, out, [{'id': 0, 'text': ''}], set())
+    r = qa.answer('Can I share my password with my roommate?')
+    assert r.decision == 'abstain' and not r.claims
