@@ -6,7 +6,10 @@
 #   e.g. scripts/run_vllm_eval.sh Qwen/Qwen3-8B /scratch/me/models/Qwen3-8B 0.6 dev b2_closed_book b3_dense_rag proposed
 #
 # Env: PY (python with policyqa deps, default python), VLLM (default vllm), PORT (default 8100),
-#      EXTRA_SET (extra --set overrides), LIMIT (first N questions only), TAG_SUFFIX (e.g. _smoke). Thinking is turned off (generation.enable_thinking=false),
+#      EXTRA_SET (extra --set overrides), LIMIT (first N questions only), TAG_SUFFIX (e.g. _smoke),
+#      MAXPAR (max systems at once, default all), STRICT=1 (no --allow-unfrozen: test runs must match
+#      configs/frozen.json). A system "ab:<name>" runs that entry of configs/ablations.yaml.
+#      Thinking is turned off (generation.enable_thinking=false),
 #      answers are schema-constrained (generation.structured_output=true),
 #      temperature comes from configs/default.yaml (0.0). Runs go to runs/<system>_<split>_<model-tag>.
 set -euo pipefail
@@ -36,13 +39,17 @@ echo "$(date -Is) vLLM ready" | tee -a "$LOG/run.txt"
 SET=(generation.provider=openai "generation.base_url=http://127.0.0.1:$PORT/v1" "generation.model=$MODEL"
      generation.enable_thinking=false generation.structured_output=true generation.timeout_seconds=300
      generation.price_input_per_mtok=0 generation.price_output_per_mtok=0 ${EXTRA_SET:-})
-pids=()
+echo "overrides: ${SET[*]}" | tee -a "$LOG/run.txt"
+UNFROZEN=--allow-unfrozen; [ "${STRICT:-0}" = 1 ] && UNFROZEN=
+MAXPAR=${MAXPAR:-${#SYSTEMS[@]}}
+rc=0; running=0
 for s in "${SYSTEMS[@]}"; do
-  "$PY" scripts/run_eval.py --split "$SPLIT" --system "configs/systems/$s.yaml" --set "${SET[@]}" \
-      --tag "$TAG" --allow-unfrozen ${LIMIT:+--limit "$LIMIT"} > "$LOG/$s$TAG.log" 2>&1 &
-  pids+=($!)
+  if [ "$running" -ge "$MAXPAR" ]; then wait -n || rc=1; running=$((running - 1)); fi
+  if [[ $s == ab:* ]]; then JOB=(--ablations configs/ablations.yaml --only "${s#ab:}"); else JOB=(--system "configs/systems/$s.yaml"); fi
+  "$PY" scripts/run_eval.py --split "$SPLIT" "${JOB[@]}" --set "${SET[@]}" \
+      --tag "$TAG" $UNFROZEN ${LIMIT:+--limit "$LIMIT"} > "$LOG/${s#ab:}$TAG.log" 2>&1 &
+  running=$((running + 1))
 done
-rc=0
-for p in "${pids[@]}"; do wait "$p" || rc=1; done
+while [ "$running" -gt 0 ]; do wait -n || rc=1; running=$((running - 1)); done
 echo "$(date -Is) finished rc=$rc" | tee -a "$LOG/run.txt"
 exit $rc

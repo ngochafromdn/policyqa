@@ -27,6 +27,7 @@ def main():
     ap.add_argument("--system", nargs="*", default=[])
     ap.add_argument("--ablations", default=None)
     ap.add_argument("--group", default="all", choices=["incremental", "removal", "all"])
+    ap.add_argument("--only", nargs="*", default=None, help="run only these ablation names")
     ap.add_argument("--benchmark", default="data/benchmark/benchmark.jsonl")
     ap.add_argument("--split", default="dev", choices=["dev", "test", "all"])
     ap.add_argument("--set", nargs="*", default=[], help="overrides applied to every system")
@@ -41,7 +42,8 @@ def main():
         ab = yaml.safe_load((ROOT / args.ablations).read_text())
         for grp in (["incremental", "removal"] if args.group == "all" else [args.group]):
             for v in ab[grp]:
-                jobs.append((v["name"], v["base"], v.get("set", [])))
+                if args.only is None or v["name"] in args.only:
+                    jobs.append((v["name"], v["base"], v.get("set", [])))
     if not jobs:
         ap.error("give --system and/or --ablations")
 
