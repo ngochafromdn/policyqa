@@ -77,6 +77,8 @@ generation:
   base_url: null               # e.g. http://localhost:11434/v1 for Ollama
   temperature: 0.0
   max_tokens: 800
+  enable_thinking: null        # openai provider only: false turns off Qwen3-style thinking (vLLM chat template)
+  structured_output: false     # openai provider only: constrain answers to prompts.ANSWER_SCHEMA (vLLM json_schema)
   timeout_seconds: 60
   # USD per 1M tokens; fill in from the provider's price page to report API cost.
   price_input_per_mtok: null

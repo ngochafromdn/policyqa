@@ -23,6 +23,29 @@ All factual next steps need citations too. The interface supplies official sourc
 Do not place URLs, Markdown links, or contact details in claims unless present in the evidence.
 The answer shown to the user is the claims in order, so make them read as a short answer."""
 
+# JSON schema matching ANSWER_FORMAT. Used for constrained decoding when
+# generation.structured_output is true (OpenAI-compatible servers such as vLLM).
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "decision": {"type": "string", "enum": ["answer", "clarify", "abstain"]},
+        "claims": {"type": "array", "items": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "citations": {"type": "array", "items": {"type": "string"}},
+                "section": {"type": "string", "enum": ["direct_answer", "explanation", "next_steps"]},
+            },
+            "required": ["text", "citations", "section"],
+            "additionalProperties": False,
+        }},
+        "clarifying_question": {"type": "string"},
+        "reason": {"type": "string"},
+    },
+    "required": ["decision", "claims", "clarifying_question", "reason"],
+    "additionalProperties": False,
+}
+
 RAG_SYSTEM = f"""You are an AI-powered William & Mary Policy Assistant helping students,
 faculty, and staff understand university policies, procedures, and resources.
 Use a professional, supportive, student-friendly tone and accessible language.

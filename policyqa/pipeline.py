@@ -12,7 +12,7 @@ import yaml
 
 from .config import config_hash, resolve
 from .generation.llm import LLM, parse_json
-from .generation.prompts import (CLOSED_BOOK_SYSTEM, CONDENSE_SYSTEM, RAG_SYSTEM, closed_book_user,
+from .generation.prompts import (ANSWER_SCHEMA, CLOSED_BOOK_SYSTEM, CONDENSE_SYSTEM, RAG_SYSTEM, closed_book_user,
                                  condense_user, rag_user)
 from .retrieval.index import CorpusIndex
 from .retrieval.retriever import Retriever
@@ -76,7 +76,7 @@ class PolicyQA:
         resp.standalone_question = q
 
         if self.type == "closed_book":
-            r = self.llm.complete(CLOSED_BOOK_SYSTEM, closed_book_user(q))
+            r = self.llm.complete(CLOSED_BOOK_SYSTEM, closed_book_user(q), schema=ANSWER_SCHEMA)
             calls.append(r)
             resp.raw_generation = r.text
             self._apply_generation(resp, parse_json(r.text), passages=[])
@@ -110,7 +110,8 @@ class PolicyQA:
                                  top_doc, calls, t_all)
 
         t0 = time.perf_counter()
-        r = self.llm.complete(RAG_SYSTEM, rag_user(q, rr.passages, self.docs, rr.applicability.notes))
+        r = self.llm.complete(RAG_SYSTEM, rag_user(q, rr.passages, self.docs, rr.applicability.notes),
+                              schema=ANSWER_SCHEMA)
         calls.append(r)
         resp.timings["generate_s"] = time.perf_counter() - t0
         resp.raw_generation = r.text

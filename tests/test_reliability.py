@@ -170,3 +170,35 @@ def test_redundant_audience_question_returns_labeled_literal_excerpt(tmp_path):
     view = public_answer(result, qa.docs)
     assert "couldn't confidently interpret" in view['direct_answer'][0]['text']
     assert view['sources'][0]['title'] == 'Acceptable Use Policy for Faculty & Staff'
+
+
+def test_openai_provider_can_disable_thinking():
+    from policyqa.generation.llm import LLM
+    seen = {}
+
+    class FakeCompletions:
+        def create(self, **kw):
+            seen.update(kw)
+            msg = SimpleNamespace(content='{"decision": "abstain", "claims": []}')
+            return SimpleNamespace(choices=[SimpleNamespace(message=msg)],
+                                   usage=SimpleNamespace(prompt_tokens=3, completion_tokens=2))
+
+    cfg = load_config(overrides={"generation": {"provider": "openai", "model": "Qwen/Qwen3-8B",
+                                                "base_url": "http://127.0.0.1:1/v1", "enable_thinking": False}})
+    llm = LLM(cfg["generation"])
+    llm._client = SimpleNamespace(chat=SimpleNamespace(completions=FakeCompletions()))
+    llm.complete("system", "user")
+    assert seen["extra_body"] == {"chat_template_kwargs": {"enable_thinking": False}}
+    assert seen["temperature"] == 0.0 and seen["response_format"] == {"type": "json_object"}
+    seen.clear()
+    from policyqa.generation.prompts import ANSWER_SCHEMA
+    llm.complete("system", "user", schema=ANSWER_SCHEMA)               # schema ignored unless enabled
+    assert seen["response_format"] == {"type": "json_object"}
+    llm.g["structured_output"] = True
+    llm.complete("system", "user", schema=ANSWER_SCHEMA)
+    assert seen["response_format"]["type"] == "json_schema"
+    assert seen["response_format"]["json_schema"]["schema"]["properties"]["decision"]["enum"] == ["answer", "clarify", "abstain"]
+    seen.clear()
+    llm.g["enable_thinking"] = None
+    llm.complete("system", "user")
+    assert "extra_body" not in seen
