@@ -45,7 +45,9 @@ def freeze_record(cfg: dict) -> dict:
             "generator": {k: cfg["generation"][k] for k in ("provider", "model", "temperature", "max_tokens")},
             "embedder": cfg["retrieval"]["embedder"]["model"],
             "reranker": cfg["retrieval"]["reranker"]["model"],
-            "nli": cfg["support"]["nli_model"]}
+            "nli": cfg["support"]["nli_model"],
+            "support": {k: cfg["support"].get(k) for k in ("enabled", "method", "minicheck_model",
+                                                            "minicheck_threshold", "revise")}}
 
 
 def check_frozen(name: str, cfg: dict) -> tuple[bool, str]:

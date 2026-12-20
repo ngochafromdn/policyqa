@@ -45,7 +45,7 @@ class LLM:
         return self._client
 
     def complete(self, system: str, user: str, json_mode: bool = True,
-                 max_tokens: int | None = None) -> LLMResult:
+                 max_tokens: int | None = None, schema: dict | None = None) -> LLMResult:
         mt = max_tokens or self.g["max_tokens"]
         t0 = time.perf_counter()
         if self.provider == "mock":
@@ -62,8 +62,17 @@ class LLM:
         if self.provider == "openai":
             kw = dict(model=self.model, temperature=self.g["temperature"], max_tokens=mt,
                       messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
-            if json_mode:
+            if json_mode and schema is not None and self.g.get("structured_output"):
+                kw["response_format"] = {"type": "json_schema",
+                                         "json_schema": {"name": "answer", "schema": schema, "strict": True}}
+            elif json_mode:
                 kw["response_format"] = {"type": "json_object"}
+            # Chat-template switches for open models served by vLLM (e.g. Qwen3 thinking mode).
+            ctk = dict(self.g.get("chat_template_kwargs") or {})
+            if self.g.get("enable_thinking") is not None:
+                ctk["enable_thinking"] = bool(self.g["enable_thinking"])
+            if ctk:
+                kw["extra_body"] = {"chat_template_kwargs": ctk}
             resp = _retry(lambda: client.chat.completions.create(**kw), tries=self.g.get("retry_attempts", 4))
             u = resp.usage
             return LLMResult(resp.choices[0].message.content or "", getattr(u, "prompt_tokens", 0),

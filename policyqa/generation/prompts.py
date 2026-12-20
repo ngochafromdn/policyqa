@@ -23,6 +23,29 @@ All factual next steps need citations too. The interface supplies official sourc
 Do not place URLs, Markdown links, or contact details in claims unless present in the evidence.
 The answer shown to the user is the claims in order, so make them read as a short answer."""
 
+# JSON schema matching ANSWER_FORMAT. Used for constrained decoding when
+# generation.structured_output is true (OpenAI-compatible servers such as vLLM).
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "decision": {"type": "string", "enum": ["answer", "clarify", "abstain"]},
+        "claims": {"type": "array", "items": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "citations": {"type": "array", "items": {"type": "string"}},
+                "section": {"type": "string", "enum": ["direct_answer", "explanation", "next_steps"]},
+            },
+            "required": ["text", "citations", "section"],
+            "additionalProperties": False,
+        }},
+        "clarifying_question": {"type": "string"},
+        "reason": {"type": "string"},
+    },
+    "required": ["decision", "claims", "clarifying_question", "reason"],
+    "additionalProperties": False,
+}
+
 RAG_SYSTEM = f"""You are an AI-powered William & Mary Policy Assistant helping students,
 faculty, and staff understand university policies, procedures, and resources.
 Use a professional, supportive, student-friendly tone and accessible language.
@@ -74,6 +97,38 @@ SUPPORT_JUDGE_SYSTEM = """SUPPORT JUDGE. Decide whether the passage supports the
 "contradicted": the passage says something incompatible with the claim.
 "not_supported": otherwise. Return ONLY JSON: {"verdict": "supported"|"contradicted"|"not_supported"}"""
 
+REVISE_SYSTEM = """CLAIM REVISER. A support checker found that some sentences of an answer about William &
+Mary policy are not fully backed by the policy passage they cite. Rewrite each flagged sentence so
+that it says only what its cited passage states, keeping it useful for the user's question:
+- keep facts, numbers, conditions and exceptions exactly as the passage gives them;
+- drop or narrow anything the passage does not state; prefer the passage's own wording;
+- do not add facts from outside the passage and do not change which passage it cites;
+- keep the sentence's point: a revision may be narrower or add the passage's conditions, but it
+  must make the same assertion. Never swap in a different fact (a definition, a related rule,
+  a general statement) - if the passage does not support the sentence's point, return "" for it;
+- in particular, if a sentence answers the question and the passage does not give that answer,
+  return "".
+Return ONLY JSON: {"revisions": [{"id": <id>, "text": "<revised sentence or empty>"}]}"""
+
+REVISE_SCHEMA = {
+    "type": "object",
+    "properties": {"revisions": {"type": "array", "items": {
+        "type": "object",
+        "properties": {"id": {"type": "integer"}, "text": {"type": "string"}},
+        "required": ["id", "text"], "additionalProperties": False}}},
+    "required": ["revisions"],
+    "additionalProperties": False,
+}
+
+
+def revise_user(question: str, flagged: list[tuple[int, str, list[tuple[str, str]]]]) -> str:
+    """flagged: (id, sentence, [(source_id, passage text), ...])."""
+    parts = [f"QUESTION: {question}"]
+    for i, text, srcs in flagged:
+        src = "\n".join(f"[{sid}] {t}" for sid, t in srcs)
+        parts.append(f"--- id {i}\nSENTENCE: {text}\nCITED PASSAGE(S):\n{src}")
+    return "\n\n".join(parts)
+
 
 def _dates_line(d: Document) -> str:
     parts = []
@@ -119,4 +174,5 @@ def condense_user(history: list[tuple[str, str]], followup: str) -> str:
 def prompt_hashes() -> dict[str, str]:
     return {name: hashlib.sha256(text.encode()).hexdigest()[:12] for name, text in {
         "RAG_SYSTEM": RAG_SYSTEM, "CLOSED_BOOK_SYSTEM": CLOSED_BOOK_SYSTEM,
-        "CONDENSE_SYSTEM": CONDENSE_SYSTEM, "SUPPORT_JUDGE_SYSTEM": SUPPORT_JUDGE_SYSTEM}.items()}
+        "CONDENSE_SYSTEM": CONDENSE_SYSTEM, "SUPPORT_JUDGE_SYSTEM": SUPPORT_JUDGE_SYSTEM,
+        "REVISE_SYSTEM": REVISE_SYSTEM}.items()}

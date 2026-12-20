@@ -24,6 +24,10 @@ policy sections it used, and asks for clarification or abstains when the evidenc
 enough. We test whether **section-preserving chunks, verified metadata, hybrid retrieval,
 reranking, and support checks** improve correctness and evidence support over basic RAG (B3).
 
+> **Benchmark status (Dec 19):** `data/benchmark/benchmark.jsonl` has 300 items (99 dev / 201
+> test), each verified against the frozen corpus. See
+> [docs/BENCHMARK_DRAFTS.md](docs/BENCHMARK_DRAFTS.md).
+>
 > **Original research status (Dec 15):** Ingestion (step 1) and retrieval (step 2) are done and checked on the
 > lab VM. Generation (step 3), evaluation (step 4) and the chat UI (step 5) are written but
 > **not yet run**. The benchmark has only 16 *example* questions, and none of them has been
@@ -213,11 +217,14 @@ Rules:
   the answer really isn't there. Pointer-only pages (`honor-code`, `student-handbook`,
   `ferpa`, `good-griffin`, `event-alcoholic`, `open-flames`, `tent-platform-amusement`,
   `athletics-interest`) only link elsewhere, so questions about their actual rules are unanswerable.
-- **Model-drafted items** must be checked and edited by a person, then get initials in `verified_by`:
+- **Review the 300 drafts with the review tool**: `python3 scripts/review_benchmark.py serve --reviewer <INITIALS>`
+  (see [docs/BENCHMARK_DRAFTS.md](docs/BENCHMARK_DRAFTS.md#review-tool)). It fixes the dev/test split
+  in `data/benchmark/review/plan.json` and writes `benchmark.jsonl` with `build`.
+- **Drafted items** must be checked and edited by a person, then get initials in `verified_by`:
   ```bash
   python3 scripts/benchmark_tools.py draft --doc smoking --n 8 --out data/benchmark/drafts_smoking.jsonl
   ```
-- The 16 pilot examples were drafted by Claude and are **not verified** (`verified_by: []`).
+- The 16 pilot examples are **not verified** (`verified_by: []`).
   Check them against the live policy before using any of them.
 
 Validate, then split once the set is complete:
@@ -274,6 +281,33 @@ What `score.py` reports (`reports/<name>/report.md`, `summary.json`, `per_questi
   unsupported_claim, decision) to start the failure analysis; humans confirm them and add
   `exception` failures.
 
+### Open-weight runs on a GPU host (as used for the report)
+
+The report's results use Qwen3 (1.7B/4B/8B/14B) served with vLLM 0.35 and a Gemma 4 31B judge.
+
+```bash
+ENV=~/envs/pqa bash scripts/setup_vllm_env.sh            # vLLM + requirements
+
+# dev / test runs: serve one generator, run several systems against it (thinking off, JSON schema)
+PY=~/envs/pqa/bin/python VLLM=~/envs/pqa/bin/vllm \
+  scripts/run_vllm_eval.sh Qwen/Qwen3-8B /path/to/Qwen3-8B 0.6 dev b1_bm25 b2_closed_book b3_dense_rag proposed
+# held-out split with the frozen configuration, plus the ablations
+STRICT=1 PY=... VLLM=... scripts/run_vllm_eval.sh Qwen/Qwen3-8B /path/to/Qwen3-8B 0.45 test \
+  b1_bm25 b2_closed_book b3_dense_rag proposed ab:Proposed-support ab:B3+sections
+
+# correctness judge (0/1/2), then scoring with judge grades
+scripts/serve_judge.sh /path/to/gemma-4-31B-it-qat-w4a16-ct 8200 &
+python scripts/llm_judge.py --runs runs/*_test_qwen3-8b --base-url http://127.0.0.1:8200/v1 \
+    --model google/gemma-4-31B-it-qat-w4a16-ct
+python scripts/score.py --runs runs/*_test_qwen3-8b --llm-judge --out reports/test_qwen3-8b
+
+# how the support checker was chosen (dev set; see the script's docstring)
+python scripts/compare_checkers.py collect && python scripts/compare_checkers.py label && \
+  python scripts/compare_checkers.py score && python scripts/compare_checkers.py report
+```
+
+Chatbot with the Proposed system on vLLM: see `configs/app_proposed_vllm.yaml`.
+
 ---
 
 ## 6. What's left
@@ -281,9 +315,8 @@ What `score.py` reports (`reports/<name>/report.md`, `summary.json`, `per_questi
 | Task | Owner (suggested) | Notes |
 |---|---|---|
 | Run step 3 (`ask.py`) with a real key; sanity-check B1–B3/Proposed | Huy | then choose and freeze the generator |
-| Verify the 16 pilot examples; write ~100 dev questions | Fangzhi | categories + targets above |
-| Verify the 300 model-drafted candidates in `data/benchmark/drafts_claude.jsonl` | all | see [docs/BENCHMARK_DRAFTS.md](docs/BENCHMARK_DRAFTS.md); none is verified yet |
-| Write ~200 held-out questions; `validate`, `split` | Fangzhi + Hellen | humans verify every item |
+| ~~Verify the benchmark~~ done: 300 items, 99 dev / 201 test | — | [docs/BENCHMARK_DRAFTS.md](docs/BENCHMARK_DRAFTS.md) |
+| Optional spot-check: 31 sampled items | all (~10 each) | `review_benchmark.py serve --reviewer <INITIALS>`, then *My spot-check items* |
 | Dev runs + `score.py`; fix obvious issues | Huy | proposal: "if simple lookups perform well, prioritize exceptions, applicability, unanswerable" |
 | `freeze.py`, held-out runs, ablations | Huy | |
 | Blind grading (>=50 shared questions double-graded) + agreement | Hellen + Fangzhi | do not open the KEY file until done |

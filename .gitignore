@@ -31,3 +31,11 @@ tmp/
 .local/
 *.log
 *.tsbuildinfo
+
+# experiment outputs and logs (regenerable; not committed)
+runs/
+reports/dev_*/
+reports/test_*/
+reports/checker_comparison/
+logs/
+report/*.zip

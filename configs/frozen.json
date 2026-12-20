@@ -1,0 +1,560 @@
+{
+  "frozen_at": "2026-12-20T05:19:10+00:00",
+  "environment": {
+    "python": "3.13.13",
+    "platform": "Linux-6.17.0-1014-nvidia-aarch64-with-glibc2.39",
+    "processor": "aarch64",
+    "tokenizer": "tiktoken/cl100k_base",
+    "torch": "2.14.1+cu130",
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.27.1",
+    "rank-bm25": "0.2.2",
+    "anthropic": "2.23.0",
+    "openai": "2.54.0",
+    "numpy": "2.5.5",
+    "pymupdf": "2.3",
+    "beautifulsoup4": "4.15.0",
+    "tiktoken": "0.14.0",
+    "cuda": true,
+    "gpu": "NVIDIA GB10"
+  },
+  "systems": {
+    "B1_bm25": {
+      "config_hash": "858ffd680e78",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": false,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "B2_closed_book": {
+      "config_hash": "14bace4d133a",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": false,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "B3_dense_rag": {
+      "config_hash": "39b62cd33dd3",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": false,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "proposed": {
+      "config_hash": "e6dde32d7a89",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": true,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "B3": {
+      "config_hash": "8078354b5757",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": false,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "B3+sections": {
+      "config_hash": "87089ee5309f",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": false,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "B3+sections+hybrid": {
+      "config_hash": "b53e3a3431cc",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": false,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "B3+sections+hybrid+rerank": {
+      "config_hash": "7f5aaf4b67d5",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": false,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "B3+sections+hybrid+rerank+applicability": {
+      "config_hash": "81d6291498ea",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": false,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "Proposed": {
+      "config_hash": "0bb5ce53eace",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": true,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "Proposed-sections": {
+      "config_hash": "4ea5d560679d",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": true,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "Proposed-bm25": {
+      "config_hash": "a2fa20f35c37",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": true,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "Proposed-dense": {
+      "config_hash": "3bd7870da04f",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": true,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "Proposed-rerank": {
+      "config_hash": "925263c58524",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": true,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "Proposed-applicability": {
+      "config_hash": "a008188edc3e",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": true,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "Proposed-support": {
+      "config_hash": "d29d2deeb085",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": false,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": true,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    },
+    "Proposed-revise": {
+      "config_hash": "f40795f96208",
+      "prompts": {
+        "RAG_SYSTEM": "edff642b69a1",
+        "CLOSED_BOOK_SYSTEM": "2985608beb5f",
+        "CONDENSE_SYSTEM": "78c11baa3e9f",
+        "SUPPORT_JUDGE_SYSTEM": "df09030450e9",
+        "REVISE_SYSTEM": "d771a90265f4"
+      },
+      "corpus_sha256": "593fd12dbba8bc2e6d827a731700ef435a6e73051d50cf6219ff48dc25c830cb",
+      "generator": {
+        "provider": "openai",
+        "model": "Qwen/Qwen3-8B",
+        "temperature": 0.0,
+        "max_tokens": 800
+      },
+      "embedder": "BAAI/bge-base-en-v1.5",
+      "reranker": "BAAI/bge-reranker-base",
+      "nli": "cross-encoder/nli-deberta-v3-base",
+      "support": {
+        "enabled": true,
+        "method": "minicheck",
+        "minicheck_model": "lytang/MiniCheck-RoBERTa-Large",
+        "minicheck_threshold": 0.5,
+        "revise": {
+          "enabled": false,
+          "quote_fallback": true,
+          "max_tokens": 600
+        }
+      }
+    }
+  },
+  "overrides": [
+    "generation.provider=openai",
+    "generation.base_url=http://127.0.0.1:8100/v1",
+    "generation.model=Qwen/Qwen3-8B",
+    "generation.enable_thinking=false",
+    "generation.structured_output=true",
+    "generation.timeout_seconds=300",
+    "generation.price_input_per_mtok=0",
+    "generation.price_output_per_mtok=0"
+  ]
+}

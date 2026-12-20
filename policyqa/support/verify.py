@@ -6,6 +6,11 @@ Methods
         windows with the most word overlap with the claim are scored, plus one window joining
         the claim's best-matching sentences across all cited passages (claims that combine an
         item with its lead-in or two sources). Supported if max P(entail) >= threshold.
+* minicheck : MiniCheck grounding classifier (Tang et al., 2024) on each whole cited passage,
+        prefixed with its policy/section heading and cut into ~350-word chunks, plus one premise
+        joining all cited passages. Supported if max P(supported) >= minicheck_threshold.
+        On dev claims labelled by an independent LLM it kept 0.85 of supported claims vs 0.73
+        for the windowed NLI check, while catching as many unsupported ones (0.73 vs 0.71).
 * llm : the generator model judges each (claim, cited passages) pair.
 * none: only citation-ID validation.
 """
@@ -79,11 +84,49 @@ def candidate_premises(claim: str, texts: list[str], top_n: int = 8) -> list[str
     return prem
 
 
+def best_source_sentence(claim: str, texts: list[str], min_overlap: int = 2,
+                         min_frac: float = 0.5) -> tuple[int, str] | None:
+    """Verbatim sentence/list item from the cited texts that best matches the claim, or None
+    when none shares enough content words with it (index of the text, sentence)."""
+    qt = set(bm25_tokenize(claim))
+    if not qt:
+        return None
+    best = None
+    for ti, t in enumerate(texts):
+        for u in _units(t):
+            ov = len(qt & set(bm25_tokenize(u)))
+            if best is None or ov > best[0]:
+                best = (ov, ti, u)
+    if best is None or best[0] < min_overlap or best[0] < min_frac * len(qt):
+        return None
+    return best[1], best[2]
+
+
 def _best_sentences(claim: str, texts: list[str], k: int = 4) -> str:
     qt = set(bm25_tokenize(claim))
     sents = [s for t in texts for s in _units(t)]
     sents.sort(key=lambda s: -len(qt & set(bm25_tokenize(s))))
     return " ".join(sents[:k])
+
+
+def _word_chunks(text: str, words: int = 350, stride: int = 300) -> list[str]:
+    w = text.split()
+    return [" ".join(w[i:i + words]) for i in range(0, max(1, len(w)), stride)] or [text]
+
+
+def minicheck_premises(passages: list[Passage]) -> list[str]:
+    prem = [f"{p.chunk.header}: {ch}" for p in passages for ch in _word_chunks(p.chunk.text)]
+    if len(passages) > 1:
+        prem.append(" ".join(f"{p.chunk.header}: {p.chunk.text}" for p in passages))
+    return prem
+
+
+@lru_cache(maxsize=2)
+def _minicheck(name: str):
+    import torch
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    return AutoTokenizer.from_pretrained(name), AutoModelForSequenceClassification.from_pretrained(name).eval().to(dev), dev
 
 
 @lru_cache(maxsize=2)
@@ -110,7 +153,9 @@ class SupportChecker:
             if not texts:
                 c.supported = False
                 continue
-            if method == "nli":
+            if method == "minicheck":
+                self._minicheck_claim(c, [by_id[i] for i in c.valid_citations])
+            elif method == "nli":
                 self._nli_claim(c, texts)
             elif method == "llm":
                 calls.append(self._llm_claim(c, texts))
@@ -134,6 +179,18 @@ class SupportChecker:
         c.support_scores = {"entail_max": float(ent.max()), "contradict_max": float(con.max())}
         c.supported = bool(ent.max() >= self.s["entail_threshold"])
         c.contradicted = bool(not c.supported and con.max() >= self.s["contradict_threshold"])
+
+    def _minicheck_claim(self, c: Claim, passages: list[Passage]) -> None:
+        import torch
+        tok, model, dev = _minicheck(self.s["minicheck_model"])
+        prem = minicheck_premises(passages)
+        with torch.no_grad():
+            enc = tok(prem, [c.text] * len(prem), truncation="only_first", max_length=512,
+                      padding=True, return_tensors="pt").to(dev)
+            p = torch.softmax(model(**enc).logits, -1)[:, 1]
+        c.support_scores = {"minicheck_max": float(p.max())}
+        c.supported = bool(p.max() >= self.s.get("minicheck_threshold", 0.5))
+        c.contradicted = False
 
     def _llm_claim(self, c: Claim, texts: list[str]):
         user = "PASSAGE:\n" + "\n---\n".join(texts) + f"\n\nCLAIM: {c.text}\n"

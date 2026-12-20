@@ -12,13 +12,13 @@ import yaml
 
 from .config import config_hash, resolve
 from .generation.llm import LLM, parse_json
-from .generation.prompts import (CLOSED_BOOK_SYSTEM, CONDENSE_SYSTEM, RAG_SYSTEM, closed_book_user,
-                                 condense_user, rag_user)
+from .generation.prompts import (ANSWER_SCHEMA, CLOSED_BOOK_SYSTEM, CONDENSE_SYSTEM, RAG_SYSTEM, REVISE_SCHEMA,
+                                 REVISE_SYSTEM, closed_book_user, condense_user, rag_user, revise_user)
 from .retrieval.index import CorpusIndex
 from .retrieval.retriever import Retriever
 from .retrieval.applicability import question_audience, doc_matches_audience
 from .schema import Claim, Document, Response
-from .support.verify import SupportChecker, validate_citations
+from .support.verify import SupportChecker, best_source_sentence, validate_citations
 
 
 class PolicyQA:
@@ -76,7 +76,7 @@ class PolicyQA:
         resp.standalone_question = q
 
         if self.type == "closed_book":
-            r = self.llm.complete(CLOSED_BOOK_SYSTEM, closed_book_user(q))
+            r = self.llm.complete(CLOSED_BOOK_SYSTEM, closed_book_user(q), schema=ANSWER_SCHEMA)
             calls.append(r)
             resp.raw_generation = r.text
             self._apply_generation(resp, parse_json(r.text), passages=[])
@@ -110,7 +110,8 @@ class PolicyQA:
                                  top_doc, calls, t_all)
 
         t0 = time.perf_counter()
-        r = self.llm.complete(RAG_SYSTEM, rag_user(q, rr.passages, self.docs, rr.applicability.notes))
+        r = self.llm.complete(RAG_SYSTEM, rag_user(q, rr.passages, self.docs, rr.applicability.notes),
+                              schema=ANSWER_SCHEMA)
         calls.append(r)
         resp.timings["generate_s"] = time.perf_counter() - t0
         resp.raw_generation = r.text
@@ -128,6 +129,8 @@ class PolicyQA:
             calls.extend(self.checker.check(resp.claims, rr.passages) or [])
             resp.timings["support_s"] = time.perf_counter() - t1
             if self.cfg["support"]["method"] != "none":
+                if (self.cfg["support"].get("revise") or {}).get("enabled", False):
+                    calls.extend(self._revise_unsupported(resp, q))
                 self._enforce_support(resp, top_doc)
         elif resp.decision in ("abstain", "clarify") and not resp.contact:
             resp.contact = self.contact_for(None)
@@ -222,6 +225,60 @@ class PolicyQA:
             cites = c.valid_citations
             parts.append(c.text + ("" if not cites else " " + "".join(f"[{i}]" for i in cites)))
         return " ".join(parts)
+
+    def _revise_unsupported(self, resp: Response, question: str) -> list:
+        """Repair before removal: unsupported claims are rewritten from their cited passages and
+        re-checked; a supporting (non direct-answer) claim that still fails is replaced by the
+        best-matching verbatim sentence of its cited passages (if one matches well enough). Anything left is removed later by
+        _enforce_support, exactly as without this step."""
+        by_id = {p.source_id: p for p in resp.passages}
+        bad = [i for i, c in enumerate(resp.claims) if not c.supported and c.valid_citations]
+        if not bad:
+            return []
+        calls = []
+        rcfg = self.cfg["support"].get("revise") or {}
+        flagged = [(i, resp.claims[i].text,
+                    [(sid, f"{by_id[sid].chunk.header}\n{by_id[sid].chunk.text}") for sid in resp.claims[i].valid_citations])
+                   for i in bad]
+        r = self.llm.complete(REVISE_SYSTEM, revise_user(question, flagged), json_mode=True,
+                              schema=REVISE_SCHEMA, max_tokens=rcfg.get("max_tokens", 600))
+        calls.append(r)
+        revs = {}
+        for x in (parse_json(r.text) or {}).get("revisions") or []:
+            if isinstance(x, dict) and isinstance(x.get("id"), int) and isinstance(x.get("text"), str):
+                revs[x["id"]] = x["text"].strip()
+        candidates = {i: Claim(text=revs[i], citations=list(resp.claims[i].valid_citations),
+                               valid_citations=list(resp.claims[i].valid_citations), section=resp.claims[i].section)
+                      for i in bad if revs.get(i)}
+        if candidates:
+            calls.extend(self.checker.check(list(candidates.values()), resp.passages) or [])
+        n_rev = n_quote = 0
+        for i in bad:
+            old = resp.claims[i]
+            new = candidates.get(i)
+            if new is not None and new.supported:
+                new.support_scores = {**new.support_scores, "revised": 1.0}
+                resp.claims[i] = new
+                n_rev += 1
+                continue
+            # A verbatim quote cannot stand in for the direct answer: it may be true but not
+            # answer the question (dev: unanswerable questions turned into evasive answers).
+            if rcfg.get("quote_fallback", True) and not old.contradicted and old.section != "direct_answer":
+                sids = old.valid_citations
+                hit = best_source_sentence(old.text, [by_id[sid].chunk.text for sid in sids])
+                if hit is not None and hit[1] not in {c.text for c in resp.claims}:
+                    ti, sent = hit
+                    resp.claims[i] = Claim(text=sent, citations=[sids[ti]], valid_citations=[sids[ti]],
+                                           supported=True, support_scores={"literal_source_match": 1.0},
+                                           section=old.section)
+                    n_quote += 1
+        if n_rev:
+            resp.flags.append(f"revised_claims:{n_rev}")
+        if n_quote:
+            resp.flags.append(f"quoted_claims:{n_quote}")
+        if n_rev or n_quote:
+            resp.answer = self.render_claims(resp.claims)
+        return calls
 
     def _enforce_support(self, resp: Response, top_doc) -> None:
         claims = resp.claims

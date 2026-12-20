@@ -17,15 +17,15 @@ from ..schema import Document, Passage
 # ("as a student", "can faculty ..."), not from any mention of the word: in
 # "Can faculty share student records?" the audience is faculty, not students.
 _STU = r"(students?|undergrad(uate)?s?|grad(uate)? students?)"
-_FAC = r"(faculty( members?)?|staff( members?)?|employees?|professors?|instructors?|lecturers?|adjuncts?|faculty (and|&) staff)"
+_FAC = r"(faculty( members?)?|staff( members?)?|employees?|professors?|instructors?|lecturers?|adjuncts?|faculty (and|&|or) staff)"
 _MODAL = r"(can|may|must|should|are|is|allowed|permitted|required|need)"
 AUDIENCE_PATTERNS = {
     "students": re.compile(
         rf"\b(i am|i'm|im|as) an? ({_STU}|freshman|sophomore|junior|senior)\b|\bfor {_STU}\b|\bstudent (acceptable|handbook|code)\b|"
-        rf"\b{_MODAL} {_STU}\b|\b{_STU} {_MODAL}\b|^{_STU}\b|\bmy (dorm|roommate|major|professor)\b", re.I),
+        rf"\b{_MODAL} {_STU}\b|\b{_STU} {_MODAL}\b|^{_STU}\b|\b(a|any) {_STU} who\b|\bmy (dorm|roommate|major|professor)\b", re.I),
     "faculty_staff": re.compile(
-        rf"\b(i am|i'm|im|as) (an? |on the )?({_FAC})\b|\bfor {_FAC}\b|\b{_MODAL} {_FAC}\b|\b{_FAC} {_MODAL}\b|"
-        rf"^{_FAC}\b|\b(faculty|staff) members?\b|\bfaculty\s*(and|&)\s*staff\b|"
+        rf"\b(i am|i'm|im|as) (an? |on (the )?)?({_FAC})\b|\bfor {_FAC}\b|\b{_MODAL} {_FAC}\b|\b{_FAC} {_MODAL}\b|"
+        rf"^{_FAC}\b|\b(faculty|staff) members?\b|\bfaculty\s*(and|&|or)\s*staff\b|"
         rf"\bi (teach|work (at|for))\b|\bmy (supervisor|students|department chair)\b", re.I),
 }
 
@@ -83,9 +83,14 @@ def filter_candidates(cands: list[tuple[int, float]], chunks, docs: dict[str, Do
     return out
 
 
-def check_conflicts(passages: list[Passage], docs: dict[str, Document], app: Applicability) -> None:
-    """Clarify when retrieved evidence belongs to a policy family whose versions differ by
+def check_conflicts(passages: list[Passage], docs: dict[str, Document], app: Applicability,
+                    top_n: int = 1) -> None:
+    """Clarify when the top-ranked evidence belongs to a policy family whose versions differ by
     verified audience (e.g. the two Acceptable Use Policies) and the question names no audience.
+
+    Only the `top_n` highest-ranked passages count: a variant policy that merely appears lower
+    in the list is not what the question is about (dev runs showed rank-5 Acceptable Use hits
+    triggering clarification on unrelated questions).
 
     The sibling version does not have to be retrieved: the family is looked up in the whole
     corpus, so a question answered by only the student AUP still triggers clarification.
@@ -97,7 +102,7 @@ def check_conflicts(passages: list[Passage], docs: dict[str, Document], app: App
         if d.audience_verified and d.audience and d.family:
             variants.setdefault(d.family, {})[d.title] = tuple(sorted(d.audience))
     pretty = {"students": "a student", "faculty_staff": "faculty or staff", "all": "anyone"}
-    for p in passages:
+    for p in passages[:top_n]:
         d = docs[p.chunk.doc_id]
         fam = variants.get(d.family) if d.audience_verified else None
         if fam and len(set(fam.values())) > 1:

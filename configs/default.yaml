@@ -70,6 +70,7 @@ retrieval:
   filters:
     enabled: true              # audience/date applicability handling
     clarify_on_audience_conflict: true
+    clarify_top_n: 1           # only the top-N reranked passages can trigger audience clarification
 
 generation:
   provider: anthropic          # anthropic | openai (any OpenAI-compatible server) | mock
@@ -77,6 +78,8 @@ generation:
   base_url: null               # e.g. http://localhost:11434/v1 for Ollama
   temperature: 0.0
   max_tokens: 800
+  enable_thinking: null        # openai provider only: false turns off Qwen3-style thinking (vLLM chat template)
+  structured_output: false     # openai provider only: constrain answers to prompts.ANSWER_SCHEMA (vLLM json_schema)
   timeout_seconds: 60
   # USD per 1M tokens; fill in from the provider's price page to report API cost.
   price_input_per_mtok: null
@@ -86,8 +89,14 @@ generation:
 
 support:
   enabled: true
-  method: nli                  # nli | llm | none
-  nli_model: cross-encoder/nli-deberta-v3-base
+  method: minicheck            # minicheck | nli | llm | none
+  minicheck_model: lytang/MiniCheck-RoBERTa-Large
+  minicheck_threshold: 0.5
+  revise:                      # repair before removal (Proposed): rewrite unsupported claims from
+    enabled: true              # their cited passages, re-check, else quote the best source sentence
+    quote_fallback: true
+    max_tokens: 600
+  nli_model: cross-encoder/nli-deberta-v3-base   # method=nli, and the post-hoc judge in score.py for every system
   nli_top_windows: 8           # short premise windows per claim (ranked by overlap) sent to NLI
   entail_threshold: 0.5
   contradict_threshold: 0.7
