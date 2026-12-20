@@ -281,6 +281,33 @@ What `score.py` reports (`reports/<name>/report.md`, `summary.json`, `per_questi
   unsupported_claim, decision) to start the failure analysis; humans confirm them and add
   `exception` failures.
 
+### Open-weight runs on a GPU host (as used for the report)
+
+The report's results use Qwen3 (1.7B/4B/8B/14B) served with vLLM 0.35 and a Gemma 4 31B judge.
+
+```bash
+ENV=~/envs/pqa bash scripts/setup_vllm_env.sh            # vLLM + requirements
+
+# dev / test runs: serve one generator, run several systems against it (thinking off, JSON schema)
+PY=~/envs/pqa/bin/python VLLM=~/envs/pqa/bin/vllm \
+  scripts/run_vllm_eval.sh Qwen/Qwen3-8B /path/to/Qwen3-8B 0.6 dev b1_bm25 b2_closed_book b3_dense_rag proposed
+# held-out split with the frozen configuration, plus the ablations
+STRICT=1 PY=... VLLM=... scripts/run_vllm_eval.sh Qwen/Qwen3-8B /path/to/Qwen3-8B 0.45 test \
+  b1_bm25 b2_closed_book b3_dense_rag proposed ab:Proposed-support ab:B3+sections
+
+# correctness judge (0/1/2), then scoring with judge grades
+scripts/serve_judge.sh /path/to/gemma-4-31B-it-qat-w4a16-ct 8200 &
+python scripts/llm_judge.py --runs runs/*_test_qwen3-8b --base-url http://127.0.0.1:8200/v1 \
+    --model google/gemma-4-31B-it-qat-w4a16-ct
+python scripts/score.py --runs runs/*_test_qwen3-8b --llm-judge --out reports/test_qwen3-8b
+
+# how the support checker was chosen (dev set; see the script's docstring)
+python scripts/compare_checkers.py collect && python scripts/compare_checkers.py label && \
+  python scripts/compare_checkers.py score && python scripts/compare_checkers.py report
+```
+
+Chatbot with the Proposed system on vLLM: see `configs/app_proposed_vllm.yaml`.
+
 ---
 
 ## 6. What's left

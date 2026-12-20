@@ -1,0 +1,17 @@
+# Chatbot profile: the frozen Proposed system with Qwen3-8B on a local vLLM server
+# (the configuration behind the chatbot figure in the report).
+#
+#   vllm serve <path>/Qwen3-8B --served-model-name Qwen/Qwen3-8B --host 127.0.0.1 --port 8100 \
+#       --max-model-len 8192 --seed 13 --gpu-memory-utilization 0.6 \
+#       --structured-outputs-config '{"backend": "xgrammar", "disable_any_whitespace": true}'
+#   POLICYQA_CONFIG=configs/app_proposed_vllm.yaml uvicorn api.main:app --port 8001
+system: {name: proposed, type: rag}
+generation:
+  provider: openai
+  base_url: http://127.0.0.1:8100/v1
+  model: Qwen/Qwen3-8B
+  enable_thinking: false
+  structured_output: true
+  timeout_seconds: 300
+  price_input_per_mtok: 0
+  price_output_per_mtok: 0
