@@ -132,7 +132,7 @@ class Retriever:
                                     source_id=f"S{rank}"))
         if r["filters"]["enabled"]:
             if r["filters"].get("clarify_on_audience_conflict", True):
-                check_conflicts(passages, idx.docs, app)
+                check_conflicts(passages, idx.docs, app, r["filters"].get("clarify_top_n", 1))
             check_dates(passages, idx.docs, app)
         app.flags = list(dict.fromkeys(app.flags))
         return RetrievalResult(passages, app, t, best)

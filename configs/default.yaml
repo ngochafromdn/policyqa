@@ -70,6 +70,7 @@ retrieval:
   filters:
     enabled: true              # audience/date applicability handling
     clarify_on_audience_conflict: true
+    clarify_top_n: 1           # only the top-N reranked passages can trigger audience clarification
 
 generation:
   provider: anthropic          # anthropic | openai (any OpenAI-compatible server) | mock
@@ -88,8 +89,10 @@ generation:
 
 support:
   enabled: true
-  method: nli                  # nli | llm | none
-  nli_model: cross-encoder/nli-deberta-v3-base
+  method: minicheck            # minicheck | nli | llm | none
+  minicheck_model: lytang/MiniCheck-RoBERTa-Large
+  minicheck_threshold: 0.5
+  nli_model: cross-encoder/nli-deberta-v3-base   # method=nli, and the post-hoc judge in score.py for every system
   nli_top_windows: 8           # short premise windows per claim (ranked by overlap) sent to NLI
   entail_threshold: 0.5
   contradict_threshold: 0.7
