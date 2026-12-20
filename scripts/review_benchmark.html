@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolicyQA benchmark review</title>
+<style>
+  :root {
+    --bg: #f6f4ee; --panel: #fff; --ink: #1d2420; --muted: #5d6660; --line: #dcd8cc;
+    --green: #115740; --green-soft: #e3efe9; --gold: #b9975b; --gold-soft: #f6eedf;
+    --red: #a1262b; --red-soft: #f8e4e4; --amber: #8a5a00; --amber-soft: #fbf0d6;
+    --blue: #1f4e79; --blue-soft: #e5eef7; --mark: #ffe58a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg);
+         display: grid; grid-template-rows: auto 1fr; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  header { display: flex; align-items: center; gap: 18px; padding: 8px 16px; background: var(--green); color: #fff; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .who { background: var(--gold); color: #1d2420; border-radius: 4px; padding: 1px 8px; font-weight: 600; }
+  .prog { display: flex; gap: 14px; font-size: 12px; flex-wrap: wrap; }
+  .prog b { font-variant-numeric: tabular-nums; }
+  .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1.15fr); min-height: 0; }
+  .col { min-height: 0; min-width: 0; overflow: auto; border-right: 1px solid var(--line); }
+  select { max-width: 100%; min-width: 0; }
+  /* queue */
+  #queue { background: #fbfaf6; display: flex; flex-direction: column; overflow: hidden; }
+  .filters { padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; border-bottom: 1px solid var(--line); }
+  .filters input { grid-column: 1 / -1; }
+  .filters select, .filters input { width: 100%; min-width: 0; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  .count { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+  #list { overflow: auto; flex: 1; margin: 0; padding: 0; list-style: none; }
+  #list li { padding: 6px 10px; border-bottom: 1px solid #eeebe2; cursor: pointer; display: grid;
+             grid-template-columns: 10px 1fr; gap: 2px 8px; }
+  #list li:hover { background: #f1efe7; }
+  #list li.sel { background: var(--green-soft); box-shadow: inset 3px 0 var(--green); }
+  #list .meta { font-size: 11px; color: var(--muted); }
+  #list .q { grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; background: #c9c4b6; }
+  .dot.accepted { background: #2f8a4f; } .dot.rejected { background: var(--red); }
+  .dot.team { background: #d08a00; } .dot.conflict { background: #7a3db8; }
+  .dot.mine { outline: 2px solid var(--green); outline-offset: 1px; }
+  /* editor */
+  #editor { padding: 14px 18px 60px; background: var(--panel); }
+  .top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .tag { font-size: 12px; border-radius: 4px; padding: 1px 7px; background: #eeebe2; }
+  .tag.dev { background: var(--blue-soft); color: var(--blue); } .tag.test { background: var(--gold-soft); color: #6b4f1d; }
+  .tag.status-accepted { background: #def0e3; color: #22663a; } .tag.status-rejected { background: var(--red-soft); color: var(--red); }
+  .tag.status-team { background: var(--amber-soft); color: var(--amber); } .tag.status-conflict { background: #efe4f8; color: #5b2a8c; }
+  .flags { list-style: none; padding: 0; margin: 8px 0 12px; }
+  .flags li { padding: 5px 9px; border-radius: 4px; margin-bottom: 4px; font-size: 13px; }
+  .flags .error { background: var(--red-soft); color: var(--red); }
+  .flags .warn { background: var(--amber-soft); color: var(--amber); }
+  .flags .info { background: var(--blue-soft); color: var(--blue); }
+  label.f { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 3px; text-transform: uppercase; letter-spacing: .03em; }
+  .changed { color: var(--gold) !important; }
+  textarea, input[type=text], select.full { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  textarea { resize: vertical; min-height: 54px; }
+  textarea.q { font-size: 16px; min-height: 48px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .chips { display: flex; flex-direction: column; gap: 4px; }
+  .chip { display: flex; align-items: center; gap: 6px; background: var(--gold-soft); border-radius: 4px; padding: 3px 6px; font-size: 13px; }
+  .chip span { flex: 1; cursor: pointer; }
+  .chip.bad { background: var(--red-soft); }
+  .x { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; padding: 0 3px; }
+  .x:hover { color: var(--red); }
+  .span-row { display: grid; grid-template-columns: 190px 1fr 22px; gap: 6px; margin-bottom: 4px; }
+  .span-row textarea { min-height: 38px; }
+  .add { display: flex; gap: 6px; margin-top: 4px; }
+  .add select { flex: 1; min-width: 0; padding: 3px; border: 1px solid var(--line); border-radius: 4px; }
+  .small { font-size: 12px; color: var(--muted); }
+  .family { font-size: 13px; margin: 4px 0 0; padding-left: 18px; }
+  .family a { color: var(--blue); cursor: pointer; }
+  .checks { background: #fbfaf6; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-top: 14px; }
+  .checks label { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; cursor: pointer; }
+  .decide { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 5px; padding: 6px 12px; cursor: pointer; }
+  .btn:hover:not(:disabled) { border-color: var(--green); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn.no { color: var(--red); border-color: #e5b9bb; }
+  .btn.team { color: var(--amber); border-color: #ead49e; }
+  .btn.ghost { border-color: transparent; color: var(--muted); }
+  .reason { display: none; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .reason.show { display: flex; }
+  .reason input { flex: 1; min-width: 200px; }
+  .others { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace; color: var(--ink); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: #fff; }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff;
+           padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; }
+  .toast.show { opacity: .95; } .toast.err { background: var(--red); }
+  /* sources */
+  #sources { background: #fdfcf9; display: flex; flex-direction: column; overflow: hidden; border-right: 0; }
+  .stool { padding: 10px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; background: #fbfaf6; }
+  .stool .line { display: flex; gap: 6px; min-width: 0; }
+  .stool .btn { flex: none; }
+  .stool input, .stool select { flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 2px 8px; font-size: 12px; cursor: pointer; }
+  .tabs button.on { background: var(--green); color: #fff; border-color: var(--green); }
+  #sbody { overflow: auto; flex: 1; padding: 12px 16px 60px; }
+  .hits { list-style: none; padding: 0; margin: 0 0 14px; }
+  .hits li { padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; margin-bottom: 5px; cursor: pointer; background: #fff; }
+  .hits li:hover { border-color: var(--green); }
+  .hits .h { font-size: 12px; font-weight: 600; } .hits .s { font-size: 12px; color: var(--muted); }
+  .doc h2 { font-size: 16px; margin: 0 0 4px; }
+  .docmeta { font-size: 12px; color: var(--muted); margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .docmeta a { color: var(--blue); }
+  .sec { border: 1px solid #ebe7dc; border-radius: 6px; margin-bottom: 8px; background: #fff; }
+  .sec.gold { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .sec.flash { animation: flash 1.2s; }
+  @keyframes flash { from { background: var(--gold-soft); } to { background: #fff; } }
+  .sech { display: flex; gap: 6px; align-items: center; padding: 5px 8px; background: #faf8f2; border-radius: 6px 6px 0 0; font-size: 12px; cursor: pointer; }
+  .sech b { flex: 1; font-weight: 600; }
+  .sec .txt { padding: 8px 10px; white-space: pre-wrap; font-size: 13.5px; }
+  .sec.collapsed .txt { display: none; }
+  mark { background: var(--mark); padding: 0 1px; border-radius: 2px; }
+  mark.hit { background: #cfe6ff; }
+  .selbar { position: sticky; top: 0; z-index: 2; display: none; gap: 8px; align-items: center; background: var(--ink); color: #fff;
+            padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+  .selbar.show { display: flex; }
+  .selbar button { background: var(--gold); border: 0; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+  .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 240px minmax(0, 1fr); } #sources { grid-column: 1 / -1; height: 60vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>PolicyQA benchmark review</h1>
+  <span>Reviewer <span class="who" id="who">…</span></span>
+  <div class="prog" id="prog"></div>
+  <span style="margin-left:auto;font-size:12px;opacity:.85">
+    <kbd>j</kbd>/<kbd>k</kbd> next/prev · <kbd>a</kbd> accept · <kbd>r</kbd> reject · <kbd>t</kbd> needs team · <kbd>/</kbd> search corpus
+  </span>
+</header>
+<div class="layout">
+  <aside class="col" id="queue">
+    <div class="filters">
+      <select id="fWho" aria-label="Whose items">
+        <option value="mine">My items</option><option value="spot">My spot-check items</option><option value="all">All drafts</option><option value="reserve">Reserve pool</option>
+      </select>
+      <select id="fSplit" aria-label="Split"><option value="">dev + test</option><option>dev</option><option>test</option></select>
+      <select id="fCat" aria-label="Category"><option value="">All categories</option></select>
+      <select id="fStatus" aria-label="Status">
+        <option value="open">Not reviewed by me</option><option value="">Any status</option><option value="todo">Nobody reviewed</option>
+        <option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="team">Needs team</option>
+        <option value="conflict">Conflict</option><option value="flagged">Has errors/warnings</option>
+      </select>
+      <input id="fText" type="search" placeholder="Filter by id, question, family…" aria-label="Filter">
+      <div class="count" id="count"></div>
+    </div>
+    <ul id="list"></ul>
+  </aside>
+
+  <main class="col" id="editor"><div class="empty">Loading…</div></main>
+
+  <section class="col" id="sources">
+    <div class="stool">
+      <div class="line">
+        <input id="sq" type="search" placeholder='Search the whole corpus (e.g. password share, or "exact phrase")' aria-label="Search corpus">
+        <button class="btn" id="sgo">Search</button>
+      </div>
+      <div class="line">
+        <select id="sdoc" aria-label="Open document"><option value="">Open any document…</option></select>
+        <label class="small" style="display:flex;gap:4px;align-items:center;white-space:nowrap">
+          <input type="checkbox" id="sall"> expand all sections</label>
+      </div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+    <div id="sbody"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STD_NOTE = "MODEL-DRAFTED: verify against the frozen corpus before use.";
+let S = null;            // server state
+let cur = null;          // working copy of selected item
+let curId = null;
+let view = [];           // filtered ids
+let docCache = {};
+let openDocs = [];       // doc ids shown as tabs
+let activeDoc = null;
+let searchHits = null;
+let lastQuery = "";
+
+const CHECKS = {
+  _all: [["read", "I read the cited section(s) in the frozen text on the right."]],
+  answer: [["correct", "The reference answer is correct and complete for this question."],
+           ["span", "The evidence span is the sentence that actually supports the answer."]],
+  direct: [],
+  multi_exception: [["exception", "The answer includes the exception / every section it depends on."]],
+  audience_date: [["applic", "Audience / date fields match the question, and the gold decision is right for a past-version question."]],
+  unanswerable: [["searched", "I searched the whole corpus and the answer really is not there."],
+                 ["realistic", "A W&M student or employee could plausibly ask this."]],
+  ambiguous: [["clarify", "A clarifying question is the right behaviour (it is genuinely underspecified)."],
+              ["readings", "The reference lists the plausible readings."]],
+  _end: [["family", "Paraphrases / the same rule share this family_group."]],
+};
+function checklist(it) {
+  const c = [...CHECKS._all];
+  if (it.gold_decision === "answer") c.push(...CHECKS.answer);
+  c.push(...(CHECKS[it.category] || []), ...CHECKS._end);
+  return c;
+}
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method: "POST", body: JSON.stringify(body),
+    headers: {"Content-Type": "application/json", "X-Review-Tool": "1"}};
+  const r = await fetch(path, opt);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function toast(msg, err) {
+  const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast", 2600);
+}
+
+// ------------------------------------------------------------------ load + queue
+async function load(keepId) {
+  S = await api("/api/state");
+  $("#who").textContent = S.reviewer;
+  if ($("#fCat").options.length === 1)
+    S.categories.forEach(c => $("#fCat").add(new Option(c, c)));
+  if ($("#sdoc").options.length === 1)
+    S.docs.forEach(d => $("#sdoc").add(new Option(`${d.title} (${d.doc_id})`, d.doc_id)));
+  progress();
+  renderList();
+  const id = keepId || curId || view[0];
+  if (id) select(id, true);
+}
+const byId = id => S.items.find(i => i.id === id);
+
+function progress() {
+  const me = S.reviewer, mine = S.items.filter(i => i._assignee === me);
+  const done = l => l.filter(i => i._decisions[me]).length;
+  const dev = mine.filter(i => i._split === "dev"), test = mine.filter(i => i._split === "test");
+  const acc = {};
+  S.items.filter(i => i._status === "accepted").forEach(i => acc[i.category] = (acc[i.category] || 0) + 1);
+  $("#prog").innerHTML =
+    `<span>My dev <b>${done(dev)}/${dev.length}</b></span><span>My test <b>${done(test)}/${test.length}</b></span>` +
+    `<span style="opacity:.85">Accepted (team):</span>` +
+    S.categories.map(c => `<span>${c} <b>${acc[c] || 0}/${S.targets[c]}</b></span>`).join("");
+}
+
+function renderList() {
+  const who = $("#fWho").value, sp = $("#fSplit").value, cat = $("#fCat").value,
+        st = $("#fStatus").value, txt = $("#fText").value.toLowerCase().trim(), me = S.reviewer;
+  const items = S.items.filter(i => {
+    if (who === "spot" && i._spot !== me) return false;
+    if (who === "mine" && i._assignee !== me) return false;
+    if (who === "all" && i._pool !== "draft") return false;
+    if (who === "reserve" && i._pool !== "reserve") return false;
+    if (sp && i._split !== sp) return false;
+    if (cat && i.category !== cat) return false;
+    if (st === "open" && i._decisions[me]) return false;
+    if (st === "flagged" && !i._flags.some(f => f.level !== "info")) return false;
+    if (st && !["open", "flagged"].includes(st) && i._status !== st) return false;
+    if (txt && !(i.id + " " + i.question + " " + i.family_group).toLowerCase().includes(txt)) return false;
+    return true;
+  });
+  view = items.map(i => i.id);
+  $("#count").textContent = `${items.length} item${items.length === 1 ? "" : "s"}` +
+    (who === "mine" ? " · dev items come first" : "");
+  $("#list").innerHTML = items.map(i => `
+    <li data-id="${i.id}" class="${i.id === curId ? "sel" : ""}">
+      <span class="dot ${i._status} ${i._decisions[me] ? "mine" : ""}" title="${i._status}${i._decisions[me] ? " · you: " + i._decisions[me].decision : ""}"></span>
+      <span class="meta">${i.id} · ${i._split} · ${esc(i.category)}${i._assignee && i._assignee !== me ? " · " + i._assignee : ""}${i._flags.some(f => f.level === "error") ? " · ⚠" : ""}</span>
+      <span class="q">${esc(i.question)}</span>
+    </li>`).join("") || `<li class="empty" style="display:block">Nothing here. Change the filters.</li>`;
+}
+$("#list").addEventListener("click", e => { const li = e.target.closest("li[data-id]"); if (li) select(li.dataset.id); });
+["#fWho", "#fSplit", "#fCat", "#fStatus"].forEach(s => $(s).addEventListener("change", renderList));
+$("#fText").addEventListener("input", renderList);
+
+// ------------------------------------------------------------------ editor
+function select(id, keepSources) {
+  const it = byId(id); if (!it) return;
+  curId = id;
+  cur = JSON.parse(JSON.stringify({id, question: it.question, category: it.category, family_group: it.family_group,
+    gold_decision: it.gold_decision, reference_answer: it.reference_answer, gold_sections: it.gold_sections || [],
+    evidence_spans: it.evidence_spans || [], applicability: it.applicability || {audience: null, date: null}, notes: it.notes || ""}));
+  cur._flags = it._flags;
+  document.querySelectorAll("#list li").forEach(li => li.classList.toggle("sel", li.dataset.id === id));
+  document.querySelector(`#list li[data-id="${id}"]`)?.scrollIntoView({block: "nearest"});
+  renderEditor();
+  // open the documents this item cites
+  const docs = [...new Set([...cur.gold_sections.map(s => s.split("::")[0]), ...cur.evidence_spans.map(s => s.doc_id)])].filter(Boolean);
+  openDocs = docs; activeDoc = docs[0] || null; searchHits = null;
+  if (cur.category === "unanswerable" || cur.category === "ambiguous" || !docs.length) {
+    $("#sq").value = keywords(cur.question); runSearch();
+  } else renderSources();
+}
+function keywords(q) {
+  const stop = new Set("a an and are as at be by can could do does did for from has have how i if in is it its me my of on or our should so than that the their them then there these this to was we what when where which who whom why will with would you your am any after before during about into out up down not no w&m william mary policy university i'm".split(" "));
+  return q.toLowerCase().replace(/[^a-z0-9&' ]+/g, " ").split(/\s+/).filter(w => w.length > 2 && !stop.has(w)).join(" ");
+}
+
+function renderEditor() {
+  const it = byId(curId), o = it._original, me = S.reviewer;
+  const ch = k => JSON.stringify(cur[k]) !== JSON.stringify(o[k]) ? " changed" : "";
+  const fam = S.items.filter(x => x.family_group === cur.family_group && x.id !== cur.id);
+  const mineDec = it._decisions[me];
+  const others = Object.entries(it._decisions).filter(([r]) => r !== me);
+  const extraNote = (o.notes || "").replace(STD_NOTE, "").trim();
+  const docOpts = S.docs.map(d => `<option value="${d.doc_id}">${esc(d.doc_id)}</option>`).join("");
+  $("#editor").innerHTML = `
+    <div class="top">
+      <b>${it.id}</b>
+      <span class="tag ${it._split}">${it._split}</span>
+      <span class="tag">${it._pool}</span>
+      <span class="tag">assigned: ${it._assignee || "anyone"}</span>
+      <span class="tag status-${it._status}">${it._status}</span>
+      ${it._spot ? `<span class="tag" style="background:#efe4f8;color:#5b2a8c">spot-check: ${it._spot}</span>` : ""}
+      ${mineDec ? `<span class="tag">you: ${mineDec.decision}</span>` : ""}
+    </div>
+    ${extraNote ? `<div class="flags"><li class="warn" style="list-style:none"><b>Judgement call from drafter:</b> ${esc(extraNote)}</li></div>` : ""}
+    <ul class="flags" id="flags"></ul>
+
+    <label class="f${ch("question")}" for="eq">Question</label>
+    <textarea class="q" id="eq">${esc(cur.question)}</textarea>
+
+    <div class="row3">
+      <div><label class="f${ch("category")}" for="ecat">Category</label>
+        <select class="full" id="ecat">${S.categories.map(c => `<option ${c === cur.category ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+      <div><label class="f${ch("gold_decision")}" for="edec">Gold decision</label>
+        <select class="full" id="edec">${S.decisions.map(c => `<option ${c === cur.gold_decision ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+      <div><label class="f${ch("family_group")}" for="efam">Family group</label>
+        <input type="text" id="efam" value="${esc(cur.family_group)}"></div>
+    </div>
+    ${fam.length ? `<div class="small" style="margin-top:4px">Same family:</div><ul class="family">${fam.map(x =>
+      `<li><a data-go="${x.id}">${x.id}</a> <span class="small">(${x.category}, ${x._split})</span> ${esc(x.question)}</li>`).join("")}</ul>` : ""}
+
+    <label class="f${ch("reference_answer")}" for="eans">Reference answer</label>
+    <textarea id="eans" rows="3">${esc(cur.reference_answer)}</textarea>
+
+    <label class="f${ch("gold_sections")}">Gold sections <span class="small" style="text-transform:none">(click to show · or use “+ gold” on a section on the right)</span></label>
+    <div class="chips" id="egold"></div>
+    <div class="add"><select id="addsec"><option value="">Add a section…</option></select></div>
+
+    <label class="f${ch("evidence_spans")}">Evidence spans <span class="small" style="text-transform:none">(exact text; select text on the right to add)</span></label>
+    <div id="espans"></div>
+    <div class="add"><button class="btn" id="addspan" type="button">+ empty span</button></div>
+
+    <div class="row">
+      <div><label class="f${JSON.stringify(cur.applicability.audience) !== JSON.stringify((o.applicability || {}).audience) ? " changed" : ""}" for="eaud">Audience</label>
+        <select class="full" id="eaud">${[["", "none (not stated)"], ["students", "students"], ["faculty_staff", "faculty_staff"], ["all", "all"]].map(([v, l]) =>
+          `<option value="${v}" ${(cur.applicability.audience || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div><label class="f${(cur.applicability.date || null) !== ((o.applicability || {}).date || null) ? " changed" : ""}" for="edate">Date (YYYY-MM-DD, or empty)</label>
+        <input type="text" id="edate" value="${esc(cur.applicability.date || "")}" placeholder="none"></div>
+    </div>
+
+    <label class="f${ch("notes")}" for="enotes">Notes</label>
+    <textarea id="enotes" rows="2">${esc(cur.notes)}</textarea>
+
+    <div class="checks" id="checks"></div>
+    <div class="decide">
+      <button class="btn ok" id="bacc" type="button">Accept <kbd>a</kbd></button>
+      <button class="btn no" id="brej" type="button">Reject <kbd>r</kbd></button>
+      <button class="btn team" id="bteam" type="button">Needs team <kbd>t</kbd></button>
+      <button class="btn ghost" id="breset" type="button">Undo my edits</button>
+      <span style="flex:1"></span>
+      <button class="btn ghost" id="bprev" type="button">← <kbd>k</kbd></button>
+      <button class="btn ghost" id="bnext" type="button"><kbd>j</kbd> →</button>
+    </div>
+    <div class="reason" id="reasonbox">
+      <select id="rquick"><option value="">Reason…</option>
+        <option>Reference answer is wrong</option><option>Answer is actually in the corpus</option>
+        <option>Not answerable from the corpus</option><option>Duplicate / near-duplicate of another item</option>
+        <option>Unrealistic or out of scope</option><option>Wrong category / decision; cannot fix here</option>
+        <option>Team must decide the gold answer</option></select>
+      <input type="text" id="rtext" placeholder="Details (required)">
+      <button class="btn" id="rsend" type="button">Save</button>
+      <button class="btn ghost" id="rcancel" type="button">Cancel</button>
+    </div>
+    <div class="others">${others.length ? "Other reviewers: " + others.map(([r, d]) =>
+      `<b>${r}</b> ${d.decision}${d.reason ? " (" + esc(d.reason) + ")" : ""}`).join(" · ") : "No other reviewer has decided this item."}
+      ${mineDec ? `<br>Your last decision: <b>${mineDec.decision}</b> at ${mineDec.ts}${mineDec.reason ? " — " + esc(mineDec.reason) : ""}. Deciding again replaces it.` : ""}</div>`;
+
+  renderGold(); renderSpans(); renderChecks(); renderFlags(cur._flags);
+  const bind = (sel, ev, fn) => $(sel).addEventListener(ev, fn);
+  bind("#eq", "input", e => { cur.question = e.target.value; recheck(); });
+  bind("#ecat", "change", e => { cur.category = e.target.value; renderChecks(); recheck(); });
+  bind("#edec", "change", e => { cur.gold_decision = e.target.value; renderChecks(); recheck(); });
+  bind("#efam", "input", e => { cur.family_group = e.target.value.trim(); recheck(); });
+  bind("#eans", "input", e => { cur.reference_answer = e.target.value; recheck(); });
+  bind("#eaud", "change", e => { cur.applicability.audience = e.target.value || null; recheck(); });
+  bind("#edate", "input", e => { cur.applicability.date = e.target.value.trim() || null; recheck(); });
+  bind("#enotes", "input", e => { cur.notes = e.target.value; });
+  bind("#addspan", "click", () => { cur.evidence_spans.push({doc_id: activeDoc || "", text: ""}); renderSpans(); recheck(); });
+  bind("#addsec", "change", e => { if (e.target.value) addGold(e.target.value); });
+  bind("#bacc", "click", () => decide("accept"));
+  bind("#brej", "click", () => openReason("reject"));
+  bind("#bteam", "click", () => openReason("team"));
+  bind("#breset", "click", () => select(curId, true));
+  bind("#bprev", "click", () => step(-1));
+  bind("#bnext", "click", () => step(1));
+  bind("#rquick", "change", e => { if (!$("#rtext").value) $("#rtext").value = e.target.value; });
+  bind("#rsend", "click", () => decide(reasonMode, $("#rtext").value || $("#rquick").value));
+  bind("#rcancel", "click", () => $("#reasonbox").classList.remove("show"));
+  bind("#rtext", "keydown", e => { if (e.key === "Enter") $("#rsend").click(); });
+  document.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", () => select(a.dataset.go)));
+  fillSectionPicker();
+}
+
+function fillSectionPicker() {
+  const sel = $("#addsec");
+  const docs = activeDoc ? S.docs.filter(d => d.doc_id === activeDoc) : [];
+  sel.innerHTML = `<option value="">${activeDoc ? "Add a section of " + activeDoc + "…" : "Open a document on the right to add its sections"}</option>` +
+    docs.flatMap(d => d.section_keys.map(k => `<option value="${esc(d.doc_id + "::" + k)}">${esc(k)}</option>`)).join("");
+}
+function renderGold() {
+  const valid = new Set(S.docs.flatMap(d => d.section_keys.map(k => d.doc_id + "::" + k)));
+  $("#egold").innerHTML = cur.gold_sections.map((s, i) => `
+    <div class="chip ${valid.has(s) ? "" : "bad"}"><span data-show="${esc(s)}">${esc(s)}</span>
+    <button class="x" data-rm="${i}" title="Remove" type="button">×</button></div>`).join("") ||
+    `<div class="small">None${cur.gold_decision === "answer" ? " — an answerable item needs at least one." : "."}</div>`;
+  $("#egold").querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => {
+    cur.gold_sections.splice(+b.dataset.rm, 1); renderGold(); recheck(); renderSources(); }));
+  $("#egold").querySelectorAll("[data-show]").forEach(b => b.addEventListener("click", () => showSection(b.dataset.show)));
+}
+function addGold(sid) {
+  if (!cur.gold_sections.includes(sid)) cur.gold_sections.push(sid);
+  renderGold(); recheck(); renderSources();
+}
+function renderSpans() {
+  const opts = d => S.docs.map(x => `<option value="${x.doc_id}" ${x.doc_id === d ? "selected" : ""}>${esc(x.doc_id)}</option>`).join("");
+  $("#espans").innerHTML = cur.evidence_spans.map((s, i) => `
+    <div class="span-row"><select data-i="${i}" data-k="doc_id"><option value="">doc…</option>${opts(s.doc_id)}</select>
+    <textarea data-i="${i}" data-k="text">${esc(s.text)}</textarea>
+    <button class="x" data-rm="${i}" title="Remove" type="button">×</button></div>`).join("") ||
+    `<div class="small">None.</div>`;
+  $("#espans").querySelectorAll("[data-k]").forEach(el => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", e => {
+    cur.evidence_spans[+el.dataset.i][el.dataset.k] = e.target.value; recheck(); highlightOnly(); }));
+  $("#espans").querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => {
+    cur.evidence_spans.splice(+b.dataset.rm, 1); renderSpans(); recheck(); renderSources(); }));
+}
+function renderChecks() {
+  const prev = new Set([...document.querySelectorAll("#checks input:checked")].map(x => x.value));
+  $("#checks").innerHTML = `<div class="small" style="margin-bottom:4px">Tick each before accepting:</div>` +
+    checklist(cur).map(([k, t]) => `<label><input type="checkbox" value="${k}" ${prev.has(k) ? "checked" : ""}> <span>${t}</span></label>`).join("");
+  $("#checks").querySelectorAll("input").forEach(x => x.addEventListener("change", gate));
+  gate();
+}
+function gate() {
+  const all = [...document.querySelectorAll("#checks input")];
+  const ok = all.every(x => x.checked) && !(cur._flags || []).some(f => f.level === "error");
+  $("#bacc").disabled = !ok;
+  $("#bacc").title = ok ? "" : "Tick every check and fix all errors first";
+}
+function renderFlags(flags) {
+  cur._flags = flags;
+  $("#flags").innerHTML = flags.filter(f => !f.msg.startsWith("Drafter's note")).map(f =>
+    `<li class="${f.level}">${f.level === "error" ? "✗" : f.level === "warn" ? "!" : "i"} ${esc(f.msg)}</li>`).join("");
+  gate();
+}
+let rt;
+function recheck() {
+  clearTimeout(rt);
+  rt = setTimeout(async () => {
+    const {_flags, ...item} = cur;
+    try { renderFlags(await api("/api/check", item)); } catch (e) { toast(e.message, true); }
+  }, 250);
+}
+
+let reasonMode = null;
+function openReason(mode) {
+  reasonMode = mode;
+  $("#reasonbox").classList.add("show");
+  $("#rsend").textContent = mode === "reject" ? "Reject item" : "Flag for team";
+  $("#rtext").focus();
+}
+async function decide(decision, reason = "") {
+  if (decision === "accept" && $("#bacc").disabled) { toast("Tick every check and fix all errors first.", true); return; }
+  if (decision !== "accept" && !reason.trim()) { toast("Give a reason.", true); return; }
+  const {_flags, id, ...item} = cur;
+  const checks = [...document.querySelectorAll("#checks input:checked")].map(x => x.value);
+  try {
+    const rec = await api("/api/review", {id, decision, reason, item, checks});
+    toast(`${id}: ${decision}${rec.edited ? " (with edits)" : ""} saved`);
+    const idx = view.indexOf(id);
+    await load(null);
+    // advance to the next item in the (re-filtered) queue
+    const nextId = view.find(v => v !== id && view.indexOf(v) >= Math.max(0, idx)) || view[0];
+    if (nextId) select(nextId);
+  } catch (e) { toast(e.message, true); }
+}
+function step(d) {
+  const i = view.indexOf(curId);
+  const n = view[Math.min(view.length - 1, Math.max(0, (i < 0 ? 0 : i + d)))];
+  if (n) select(n);
+}
+
+// ------------------------------------------------------------------ sources
+async function getDoc(id) {
+  if (!docCache[id]) docCache[id] = await api("/api/doc?id=" + encodeURIComponent(id));
+  return docCache[id];
+}
+function normMap(text) {
+  // Same normalisation as policyqa.textutils.norm_for_match, keeping a map back to the original text.
+  let out = "", map = [], space = true;
+  const src = text.normalize("NFKC").toLowerCase();
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (/[a-z0-9]/.test(c)) { out += c; map.push(i); space = false; }
+    else if (!space) { out += " "; map.push(i); space = true; }
+  }
+  return {out, map, src};
+}
+function norm(s) { return normMap(s).out.trim(); }
+function highlight(text, spans, cls) {
+  // returns HTML with <mark> around every normalised occurrence of each span
+  const {out, map} = normMap(text);
+  const ranges = [];
+  for (const sp of spans) {
+    const n = norm(sp); if (!n) continue;
+    let p = out.indexOf(n);
+    while (p >= 0) { ranges.push([map[p], map[p + n.length - 1] + 1, sp === "__hit" ? "hit" : cls]); p = out.indexOf(n, p + 1); }
+  }
+  ranges.sort((a, b) => a[0] - b[0]);
+  let html = "", last = 0;
+  const base = text.normalize("NFKC");
+  for (const [a, b, c] of ranges) {
+    if (a < last) continue;
+    html += esc(base.slice(last, a)) + `<mark class="${c}">` + esc(base.slice(a, b)) + "</mark>";
+    last = b;
+  }
+  return html + esc(base.slice(last));
+}
+
+async function renderSources() {
+  $("#tabs").innerHTML = openDocs.map(d => `<button class="${d === activeDoc ? "on" : ""}" data-d="${d}" type="button">${esc(d)}</button>`).join("") +
+    (searchHits ? `<button class="${activeDoc ? "" : "on"}" data-d="" type="button">search results (${searchHits.length})</button>` : "");
+  $("#tabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { activeDoc = b.dataset.d || null; renderSources(); }));
+  if (curId) fillSectionPicker();
+  const body = $("#sbody");
+  if (!activeDoc) {
+    body.innerHTML = searchHits === null ? `<div class="empty">Search the corpus or open a document.</div>` :
+      `<div class="small" style="margin-bottom:8px">Results for <b>${esc(lastQuery)}</b> — matching sections across all ${S.docs.length} documents. Click to open.</div>` +
+      (searchHits.length ? `<ul class="hits">${searchHits.map(h => `
+        <li data-doc="${h.doc_id}" data-sec="${esc(h.section)}"><div class="h">${esc(h.title)} <span class="s">· ${esc(h.section)}</span></div>
+        <div class="s">${esc(h.snippet)}</div><div class="s">matched: ${h.matched.map(esc).join(", ")}${h.n_terms > 1 ? ` (${h.matched.length}/${h.n_terms} terms)` : ""}</div></li>`).join("")}</ul>`
+        : `<div class="empty">No section matches. That supports “unanswerable”, but also try synonyms.</div>`);
+    body.querySelectorAll(".hits li").forEach(li => li.addEventListener("click", () => openDoc(li.dataset.doc, li.dataset.doc + "::" + li.dataset.sec)));
+    return;
+  }
+  const d = await getDoc(activeDoc);
+  const gold = new Set(cur ? cur.gold_sections : []);
+  const spans = (cur ? cur.evidence_spans : []).filter(s => s.doc_id === activeDoc).map(s => s.text);
+  const hitTerms = lastQuery && searchHits ? [] : [];
+  const expandAll = $("#sall").checked;
+  const anyGold = d.sections.some(s => gold.has(d.doc_id + "::" + s.key));
+  const aud = (d.audience || []).join(", ") || "none";
+  body.innerHTML = `
+    <div class="selbar" id="selbar"><span style="flex:1">Selected text →</span>
+      <button type="button" id="selspan">Add as evidence span</button></div>
+    <div class="doc"><h2>${esc(d.title)}</h2>
+    <div class="docmeta">
+      <span>${esc(d.doc_id)}</span><span>${esc(d.category)}</span>
+      <span>audience: <b>${esc(aud)}</b> (${d.audience_verified ? "verified" : "NOT verified, " + esc(d.audience_source)})</span>
+      ${d.effective_date_raw ? `<span>effective: ${esc(d.effective_date_raw)}</span>` : ""}
+      ${d.last_updated_raw ? `<span>updated: ${esc(d.last_updated_raw)}</span>` : ""}
+      ${d.last_reviewed_raw ? `<span>reviewed: ${esc(d.last_reviewed_raw)}</span>` : ""}
+      ${d.next_review_raw ? `<span>next review: ${esc(d.next_review_raw)}</span>` : ""}
+      <a href="/snapshot/${esc(d.snapshot_path)}" target="_blank" rel="noopener">frozen snapshot ↗</a>
+      <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">live page ↗ (may have changed)</a>
+    </div>
+    ${d.sections.map(s => {
+      const sid = d.doc_id + "::" + s.key, g = gold.has(sid);
+      const collapsed = !expandAll && anyGold && !g;
+      return `<div class="sec ${g ? "gold" : ""} ${collapsed ? "collapsed" : ""}" data-sid="${esc(sid)}">
+        <div class="sech"><b>${g ? "★ " : ""}${esc(s.key)}</b>
+          <button class="btn" style="padding:0 6px;font-size:11px" data-gold="${esc(sid)}" type="button">${g ? "− gold" : "+ gold"}</button></div>
+        <div class="txt">${highlight(s.text, spans, "")}</div></div>`;
+    }).join("")}</div>`;
+  body.querySelectorAll(".sech").forEach(h => h.addEventListener("click", e => {
+    if (e.target.closest("[data-gold]")) return;
+    h.parentElement.classList.toggle("collapsed"); }));
+  body.querySelectorAll("[data-gold]").forEach(b => b.addEventListener("click", () => {
+    if (!cur) return;
+    const sid = b.dataset.gold, i = cur.gold_sections.indexOf(sid);
+    if (i >= 0) cur.gold_sections.splice(i, 1); else cur.gold_sections.push(sid);
+    renderGold(); recheck(); renderSources(); }));
+  $("#selspan").addEventListener("mousedown", e => e.preventDefault());
+  $("#selspan").addEventListener("click", () => {
+    const t = String(window.getSelection()).replace(/\s+/g, " ").trim();
+    if (!t || !cur) return;
+    cur.evidence_spans.push({doc_id: activeDoc, text: t});
+    window.getSelection().removeAllRanges(); $("#selbar").classList.remove("show");
+    renderSpans(); recheck(); renderSources(); toast("Evidence span added");
+  });
+  const first = body.querySelector(".sec.gold");
+  if (first) first.scrollIntoView({block: "start"}); else body.scrollTop = 0;
+}
+function highlightOnly() { clearTimeout(highlightOnly.t); highlightOnly.t = setTimeout(renderSources, 400); }
+async function openDoc(docId, sid) {
+  if (!openDocs.includes(docId)) openDocs.push(docId);
+  activeDoc = docId;
+  await renderSources();
+  if (sid) showSection(sid);
+}
+async function showSection(sid) {
+  const docId = sid.split("::")[0];
+  if (activeDoc !== docId) { if (!openDocs.includes(docId)) openDocs.push(docId); activeDoc = docId; await renderSources(); }
+  const el = [...document.querySelectorAll("#sbody .sec")].find(x => x.dataset.sid === sid);
+  if (el) { el.classList.remove("collapsed"); el.scrollIntoView({block: "start", behavior: "smooth"});
+            el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+}
+async function runSearch() {
+  const q = $("#sq").value.trim(); lastQuery = q;
+  if (!q) { searchHits = null; return renderSources(); }
+  try { searchHits = await api("/api/search?q=" + encodeURIComponent(q)); } catch (e) { toast(e.message, true); searchHits = []; }
+  activeDoc = null; renderSources();
+}
+$("#sgo").addEventListener("click", runSearch);
+$("#sq").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
+$("#sdoc").addEventListener("change", e => { if (e.target.value) openDoc(e.target.value); e.target.value = ""; });
+$("#sall").addEventListener("change", renderSources);
+document.addEventListener("selectionchange", () => {
+  const bar = $("#selbar"); if (!bar) return;
+  const s = window.getSelection();
+  const inside = s && !s.isCollapsed && $("#sbody").contains(s.anchorNode) && String(s).trim().length > 3;
+  bar.classList.toggle("show", !!inside);
+});
+
+// ------------------------------------------------------------------ keys
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) {
+    if (e.key === "Escape") e.target.blur();
+    return;
+  }
+  if (e.key === "j") step(1);
+  else if (e.key === "k") step(-1);
+  else if (e.key === "a") decide("accept");
+  else if (e.key === "r") openReason("reject");
+  else if (e.key === "t") openReason("team");
+  else if (e.key === "/") { e.preventDefault(); $("#sq").focus(); $("#sq").select(); }
+  else return;
+  e.preventDefault();
+});
+
+load().then(() => {
+  // reviewers with a spot-check sample start there
+  if (S.items.some(i => i._spot === S.reviewer)) { $("#fWho").value = "spot"; renderList(); if (view[0]) select(view[0]); }
+}).catch(e => { $("#editor").innerHTML = `<div class="empty">Could not load: ${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>

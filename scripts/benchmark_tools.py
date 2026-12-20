@@ -39,6 +39,7 @@ def main():
     ap.add_argument("--n", type=int, default=5)
     ap.add_argument("--out", default="data/benchmark/drafts.jsonl")
     ap.add_argument("--seed", type=int, default=13)
+    ap.add_argument("--force", action="store_true", help="split: re-split even if splits exist")
     args = ap.parse_args()
     cfg = load_config()
     docs = load_documents(resolve(cfg, cfg["paths"]["corpus_file"]))
@@ -58,6 +59,9 @@ def main():
         return
     if args.cmd == "split":
         items = load_benchmark(ROOT / args.path)
+        if items and all(i.get("split") in ("dev", "test") for i in items) and not args.force:
+            sys.exit("Every item already has a split (e.g. from review_benchmark.py build, which uses "
+                     "data/benchmark/review/plan.json). The split is made once; pass --force to redo it.")
         items = grouped_split(items, seed=args.seed)
         save_benchmark(ROOT / args.path, items)
         print(json.dumps(summary(items), indent=1))
